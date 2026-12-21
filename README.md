@@ -1,44 +1,35 @@
 <div align="center">
 
-<img src="docs/media/00-home.gif" width="300" alt="VRRangeSlider circular dial with sun and moon thumbs" />
+<img src="docs/readme/banner.svg" width="100%" alt="VRRangeSlider: beautiful, animated range sliders for Android" />
 
-# VRRangeSlider
+<br/><br/>
 
-**Beautiful, fully customisable range sliders for Android. One engine, XML Views and Jetpack Compose.**
+[![JitPack](https://img.shields.io/jitpack/version/com.github.vivekkumar9798/VRRangeSlider?style=for-the-badge&label=JitPack&color=2F45D8)](https://jitpack.io/#vivekkumar9798/VRRangeSlider)
+![minSdk](https://img.shields.io/badge/minSdk-24-34A853?style=for-the-badge&logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
+![Compose](https://img.shields.io/badge/Compose-ready-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)
+[![License](https://img.shields.io/badge/License-Apache%202.0-F59E0B?style=for-the-badge)](LICENSE)
 
-Single, range, multi-range, dual, centered, vertical and circular sliders with gradients, photo thumbs,
-auto move, animation presets and accessibility built in.
+<br/>
 
-[![JitPack](https://jitpack.io/v/vivekkumar9798/VRRangeSlider.svg)](https://jitpack.io/#vivekkumar9798/VRRangeSlider)
-![Min SDK](https://img.shields.io/badge/minSdk-24-34A853?logo=android&logoColor=white)
-![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white)
-![Compose](https://img.shields.io/badge/Jetpack%20Compose-ready-4285F4?logo=jetpackcompose&logoColor=white)
-![XML Views](https://img.shields.io/badge/XML%20Views-ready-0EA5E9)
-[![License](https://img.shields.io/badge/License-Apache%202.0-F59E0B)](LICENSE)
+<table>
+<tr>
+<td align="center"><img src="docs/media/13-circular.gif" width="230" alt="Circular dials" /></td>
+<td align="center"><img src="docs/media/02-range.gif" width="230" alt="Range slider" /></td>
+<td align="center"><img src="docs/media/16-auto-move.gif" width="230" alt="Auto move" /></td>
+</tr>
+</table>
 
-[Download](#-download) · [Gallery](#-gallery) · [Slider types](#-slider-types-explained) · [Quick start](#-quick-start) · [Features](#-features) · [XML attributes](#-xml-attribute-reference) · [Compose](#-jetpack-compose)
+<a href="#download"><img src="https://img.shields.io/badge/Download-1D4ED8?style=for-the-badge" alt="Download" /></a> <a href="#gallery"><img src="https://img.shields.io/badge/Gallery-F97316?style=for-the-badge" alt="Gallery" /></a> <a href="#types"><img src="https://img.shields.io/badge/Slider%20types-7C3AED?style=for-the-badge" alt="Slider types" /></a> <a href="#quickstart"><img src="https://img.shields.io/badge/Quick%20start-10B981?style=for-the-badge" alt="Quick start" /></a> <a href="#features"><img src="https://img.shields.io/badge/Features-DC2626?style=for-the-badge" alt="Features" /></a> <a href="#reference"><img src="https://img.shields.io/badge/XML%20attributes-C026D3?style=for-the-badge" alt="XML attributes" /></a> <a href="#compose"><img src="https://img.shields.io/badge/Compose-0891B2?style=for-the-badge" alt="Compose" /></a>
 
 </div>
 
----
+<br/>
 
-## ✨ Why VRRangeSlider
+<img src="docs/readme/features.svg" width="100%" alt="19 slider types, XML and Compose, smooth gradients, photo thumbs, circular dials, auto move, animation presets, accessible, pure Kotlin" />
 
-| | |
-|---|---|
-| 🎚️ **19 slider types** | Single, range, multi-range, dual, centered, stepped, discrete, time, vertical, circular and more |
-| 🧩 **XML and Compose** | Same engine and same behaviour in both toolkits, plus ViewBinding and two-way DataBinding |
-| 🌈 **Smooth gradients** | 10 presets blended in OKLab, so the middle of a gradient stays bright instead of turning grey |
-| 🖼️ **Photo thumbs** | Put any picture on a thumb, cropped into a circle, with automatic face crop |
-| ⭕ **Circular dials** | Full circles or gauge arcs, clockwise or anticlockwise |
-| ▶️ **Auto move** | The slider travels on its own to a target, over seconds or minutes |
-| 💫 **Animation presets** | Smooth, Snappy, Gentle, Bouncy, Elastic, Bounce and more, one call to apply |
-| ♿ **Accessible** | TalkBack support, keyboard and D-pad control, large touch targets, haptics |
-| 🪶 **Light** | Pure Kotlin, no third party dependencies |
-
----
-
-## 📦 Download
+<a name="download"></a>
+<img src="docs/readme/header-download.svg" width="100%" alt="Download" />
 
 **Step 1.** Add JitPack to `settings.gradle.kts`
 
@@ -104,58 +95,26 @@ implementation(libs.vrrangeslider.compose)
 
 **Requirements:** minSdk 24, Java 17.
 
----
+<br/>
 
-## 🎬 Gallery
+<a name="gallery"></a>
+<img src="docs/readme/header-gallery.svg" width="100%" alt="Gallery" />
 
-Every GIF below is recorded from the sample app in this repository.
 
+<div align="center">
 <table>
-<tr>
-<td align="center" width="50%"><img src="docs/media/01-single.gif" width="100%" /><br/><b>Single value</b></td>
-<td align="center" width="50%"><img src="docs/media/02-range.gif" width="100%" /><br/><b>Range with tooltips</b></td>
-</tr>
-<tr>
-<td align="center"><img src="docs/media/03-multi-range.gif" width="100%" /><br/><b>Multi-range, a color per range</b></td>
-<td align="center"><img src="docs/media/04-centered.gif" width="100%" /><br/><b>Centered from zero</b></td>
-</tr>
-<tr>
-<td align="center"><img src="docs/media/05-stepped-push.gif" width="100%" /><br/><b>Stepped, thumbs push each other</b></td>
-<td align="center"><img src="docs/media/06-discrete.gif" width="100%" /><br/><b>Discrete values with labels</b></td>
-</tr>
-<tr>
-<td align="center"><img src="docs/media/07-time.gif" width="100%" /><br/><b>Time of day</b></td>
-<td align="center"><img src="docs/media/08-thumb-icons.gif" width="100%" /><br/><b>Icons on thumbs</b></td>
-</tr>
-<tr>
-<td align="center"><img src="docs/media/09-range-colors.gif" width="100%" /><br/><b>Color follows the range</b></td>
-<td align="center"><img src="docs/media/10-animation-presets.gif" width="100%" /><br/><b>Animation presets</b></td>
-</tr>
-<tr>
-<td align="center"><img src="docs/media/11-thumb-shapes.gif" width="100%" /><br/><b>Square and diamond thumbs</b></td>
-<td align="center"><img src="docs/media/12-range-images.gif" width="100%" /><br/><b>Your image inside the range</b></td>
-</tr>
-<tr>
-<td align="center"><img src="docs/media/13-circular.gif" width="100%" /><br/><b>Circular dial and gauge</b></td>
-<td align="center"><img src="docs/media/14-photo-thumbs.gif" width="100%" /><br/><b>Photo thumbs</b></td>
-</tr>
-<tr>
-<td align="center"><img src="docs/media/15-dual.gif" width="100%" /><br/><b>Dual, thumbs pass each other</b></td>
-<td align="center"><img src="docs/media/16-auto-move.gif" width="100%" /><br/><b>Auto move</b></td>
-</tr>
-<tr>
-<td align="center"><img src="docs/media/17-gradient-presets.gif" width="100%" /><br/><b>Gradient presets</b></td>
-<td align="center"><img src="docs/media/18-vertical.gif" width="100%" /><br/><b>Vertical</b></td>
-</tr>
-<tr>
-<td align="center"><img src="docs/media/19-disabled.png" width="100%" /><br/><b>Disabled state</b></td>
-<td></td>
-</tr>
+<tr><td align="center" width="25%"><img src="docs/media/01-single.gif" width="200" alt="Single value" /><br/><sub><b>Single value</b></sub></td><td align="center" width="25%"><img src="docs/media/02-range.gif" width="200" alt="Range with tooltips" /><br/><sub><b>Range with tooltips</b></sub></td><td align="center" width="25%"><img src="docs/media/03-multi-range.gif" width="200" alt="Multi-range, a color per range" /><br/><sub><b>Multi-range, a color per range</b></sub></td><td align="center" width="25%"><img src="docs/media/04-centered.gif" width="200" alt="Centered from zero" /><br/><sub><b>Centered from zero</b></sub></td></tr>
+<tr><td align="center" width="25%"><img src="docs/media/05-stepped-push.gif" width="200" alt="Stepped, thumbs push each other" /><br/><sub><b>Stepped, thumbs push each other</b></sub></td><td align="center" width="25%"><img src="docs/media/06-discrete.gif" width="200" alt="Discrete values with labels" /><br/><sub><b>Discrete values with labels</b></sub></td><td align="center" width="25%"><img src="docs/media/07-time.gif" width="200" alt="Time of day" /><br/><sub><b>Time of day</b></sub></td><td align="center" width="25%"><img src="docs/media/08-thumb-icons.gif" width="200" alt="Icons on thumbs" /><br/><sub><b>Icons on thumbs</b></sub></td></tr>
+<tr><td align="center" width="25%"><img src="docs/media/09-range-colors.gif" width="200" alt="Color follows the range" /><br/><sub><b>Color follows the range</b></sub></td><td align="center" width="25%"><img src="docs/media/10-animation-presets.gif" width="200" alt="Animation presets" /><br/><sub><b>Animation presets</b></sub></td><td align="center" width="25%"><img src="docs/media/11-thumb-shapes.gif" width="200" alt="Square and diamond thumbs" /><br/><sub><b>Square and diamond thumbs</b></sub></td><td align="center" width="25%"><img src="docs/media/12-range-images.gif" width="200" alt="Your image inside the range" /><br/><sub><b>Your image inside the range</b></sub></td></tr>
+<tr><td align="center" width="25%"><img src="docs/media/13-circular.gif" width="200" alt="Circular dial and gauge" /><br/><sub><b>Circular dial and gauge</b></sub></td><td align="center" width="25%"><img src="docs/media/14-photo-thumbs.gif" width="200" alt="Photo thumbs" /><br/><sub><b>Photo thumbs</b></sub></td><td align="center" width="25%"><img src="docs/media/15-dual.gif" width="200" alt="Dual, thumbs pass each other" /><br/><sub><b>Dual, thumbs pass each other</b></sub></td><td align="center" width="25%"><img src="docs/media/16-auto-move.gif" width="200" alt="Auto move" /><br/><sub><b>Auto move</b></sub></td></tr>
+<tr><td align="center" width="25%"><img src="docs/media/17-gradient-presets.gif" width="200" alt="Gradient presets" /><br/><sub><b>Gradient presets</b></sub></td><td align="center" width="25%"><img src="docs/media/18-vertical.gif" width="200" alt="Vertical" /><br/><sub><b>Vertical</b></sub></td><td align="center" width="25%"><img src="docs/media/19-disabled.png" width="200" alt="Disabled state" /><br/><sub><b>Disabled state</b></sub></td></tr>
 </table>
+</div>
 
----
+<br/>
 
-## 🧭 Which slider do I need?
+<a name="choose"></a>
+<img src="docs/readme/header-choose.svg" width="100%" alt="Which slider do I need?" />
 
 | I want the user to... | Use |
 |---|---|
@@ -170,17 +129,18 @@ Every GIF below is recorded from the sample app in this repository.
 | Watch a value play out over time | [Auto move](#16-auto-move) |
 | Save horizontal space | [Vertical](#18-vertical) or [Circular dial](#13-circular-dial) |
 
----
+<br/>
 
-## 📚 Slider types explained
+<a name="types"></a>
+<img src="docs/readme/header-types.svg" width="100%" alt="Slider types explained" />
 
-Every type below works in XML and in Compose. Tap a code block to open it.
+Every type works in **XML** and in **Compose**. Open the code blocks under each phone to copy a working example.
 
 ### 1. Single value
 
 <table>
 <tr>
-<td width="46%"><img src="docs/media/01-single.gif" width="100%" alt="Single value slider" /></td>
+<td width="250" align="center"><img src="docs/media/01-single.gif" width="230" alt="Single value slider" /></td>
 <td>
 
 **What it does:** One thumb picks one number.
@@ -224,7 +184,6 @@ VRSlider(
 
 <table>
 <tr>
-<td width="46%"><img src="docs/media/02-range.gif" width="100%" alt="Range slider" /></td>
 <td>
 
 **What it does:** Two thumbs select a start and an end. Tooltips show both values and merge when they touch.
@@ -232,6 +191,7 @@ VRSlider(
 **Use it for:** Price filters, budgets, age ranges.
 
 </td>
+<td width="250" align="center"><img src="docs/media/02-range.gif" width="230" alt="Range slider" /></td>
 </tr>
 </table>
 
@@ -280,7 +240,7 @@ VRRangeSlider(
 
 <table>
 <tr>
-<td width="46%"><img src="docs/media/03-multi-range.gif" width="100%" alt="Multi-range slider" /></td>
+<td width="250" align="center"><img src="docs/media/03-multi-range.gif" width="230" alt="Multi-range slider" /></td>
 <td>
 
 **What it does:** Any number of ranges on one track, each in its own color. Ranges never overlap.
@@ -327,7 +287,6 @@ VRMultiRangeSlider(
 
 <table>
 <tr>
-<td width="46%"><img src="docs/media/04-centered.gif" width="100%" alt="Centered slider" /></td>
 <td>
 
 **What it does:** The fill grows left or right from an anchor point, so negative and positive values read clearly.
@@ -335,6 +294,7 @@ VRMultiRangeSlider(
 **Use it for:** Adjustments such as +/- percent, balance, exposure, temperature offset.
 
 </td>
+<td width="250" align="center"><img src="docs/media/04-centered.gif" width="230" alt="Centered slider" /></td>
 </tr>
 </table>
 
@@ -373,7 +333,7 @@ VRCenteredSlider(
 
 <table>
 <tr>
-<td width="46%"><img src="docs/media/05-stepped-push.gif" width="100%" alt="Stepped with push slider" /></td>
+<td width="250" align="center"><img src="docs/media/05-stepped-push.gif" width="230" alt="Stepped with push slider" /></td>
 <td>
 
 **What it does:** Values move in fixed steps. When one thumb reaches the other, it pushes it along instead of stopping.
@@ -420,7 +380,6 @@ VRRangeSlider(
 
 <table>
 <tr>
-<td width="46%"><img src="docs/media/06-discrete.gif" width="100%" alt="Discrete values slider" /></td>
 <td>
 
 **What it does:** Only the values you list can be picked, and every one can have its own label.
@@ -428,6 +387,7 @@ VRRangeSlider(
 **Use it for:** Ratings, sizes (S, M, L, XL), plans, uneven steps.
 
 </td>
+<td width="250" align="center"><img src="docs/media/06-discrete.gif" width="230" alt="Discrete values slider" /></td>
 </tr>
 </table>
 
@@ -468,7 +428,7 @@ VRRangeSlider(
 
 <table>
 <tr>
-<td width="46%"><img src="docs/media/07-time.gif" width="100%" alt="Time of day slider" /></td>
+<td width="250" align="center"><img src="docs/media/07-time.gif" width="230" alt="Time of day slider" /></td>
 <td>
 
 **What it does:** Values are minutes from midnight, shown as clock times in 12 or 24 hour format.
@@ -515,7 +475,6 @@ VRRangeSlider(
 
 <table>
 <tr>
-<td width="46%"><img src="docs/media/08-thumb-icons.gif" width="100%" alt="Icons on thumbs slider" /></td>
 <td>
 
 **What it does:** Each thumb can carry its own small icon, tinted to match.
@@ -523,6 +482,7 @@ VRRangeSlider(
 **Use it for:** Start and end markers like home and flag, min and max, sun and moon.
 
 </td>
+<td width="250" align="center"><img src="docs/media/08-thumb-icons.gif" width="230" alt="Icons on thumbs slider" /></td>
 </tr>
 </table>
 
@@ -561,7 +521,7 @@ VRRangeSlider(
 
 <table>
 <tr>
-<td width="46%"><img src="docs/media/09-range-colors.gif" width="100%" alt="Color follows the range slider" /></td>
+<td width="250" align="center"><img src="docs/media/09-range-colors.gif" width="230" alt="Color follows the range slider" /></td>
 <td>
 
 **What it does:** The range takes its color from where it sits on the track, sampled from a gradient.
@@ -598,7 +558,6 @@ VRRangeSlider(
 
 <table>
 <tr>
-<td width="46%"><img src="docs/media/10-animation-presets.gif" width="100%" alt="Animation presets slider" /></td>
 <td>
 
 **What it does:** Values set from code glide to their new position using one of 8 presets.
@@ -606,6 +565,7 @@ VRRangeSlider(
 **Use it for:** Preset buttons (Basic, Standard, Premium), reset actions, guided onboarding.
 
 </td>
+<td width="250" align="center"><img src="docs/media/10-animation-presets.gif" width="230" alt="Animation presets slider" /></td>
 </tr>
 </table>
 
@@ -634,7 +594,7 @@ VRRangeSlider(
 
 <table>
 <tr>
-<td width="46%"><img src="docs/media/11-thumb-shapes.gif" width="100%" alt="Thumb shapes slider" /></td>
+<td width="250" align="center"><img src="docs/media/11-thumb-shapes.gif" width="230" alt="Thumb shapes slider" /></td>
 <td>
 
 **What it does:** Circle, rounded rectangle or diamond thumbs, with labels above or below a square track.
@@ -679,7 +639,6 @@ VRSliderDefaults.style(
 
 <table>
 <tr>
-<td width="46%"><img src="docs/media/12-range-images.gif" width="100%" alt="Images inside the range slider" /></td>
 <td>
 
 **What it does:** Your own drawable fills the selected part: stretched, revealed (fill) or repeated (tile).
@@ -687,6 +646,7 @@ VRSliderDefaults.style(
 **Use it for:** Surge pricing stripes, color pickers, product textures.
 
 </td>
+<td width="250" align="center"><img src="docs/media/12-range-images.gif" width="230" alt="Images inside the range slider" /></td>
 </tr>
 </table>
 
@@ -717,7 +677,7 @@ VRSliderDefaults.track(
 
 <table>
 <tr>
-<td width="46%"><img src="docs/media/13-circular.gif" width="100%" alt="Circular dial slider" /></td>
+<td width="250" align="center"><img src="docs/media/13-circular.gif" width="230" alt="Circular dial slider" /></td>
 <td>
 
 **What it does:** A full circle or a gauge arc. Drag the thumbs around, with the value shown in the middle. It can turn clockwise or anticlockwise.
@@ -769,7 +729,6 @@ VRCircularRangeSlider(
 
 <table>
 <tr>
-<td width="46%"><img src="docs/media/14-photo-thumbs.gif" width="100%" alt="Photo thumbs slider" /></td>
 <td>
 
 **What it does:** Any picture, cropped into the thumb with a clean ring. Load from resources, a Bitmap, or the gallery, with optional automatic face crop.
@@ -777,6 +736,7 @@ VRCircularRangeSlider(
 **Use it for:** Profile pictures, people comparison, branded logos.
 
 </td>
+<td width="250" align="center"><img src="docs/media/14-photo-thumbs.gif" width="230" alt="Photo thumbs slider" /></td>
 </tr>
 </table>
 
@@ -815,7 +775,7 @@ VRSliderDefaults.thumb(
 
 <table>
 <tr>
-<td width="46%"><img src="docs/media/15-dual.gif" width="100%" alt="Dual slider" /></td>
+<td width="250" align="center"><img src="docs/media/15-dual.gif" width="230" alt="Dual slider" /></td>
 <td>
 
 **What it does:** Two independent thumbs on one track that can pass each other, each in its own color. Unlike a range, nothing is selected between them.
@@ -859,7 +819,6 @@ VRDualSlider(
 
 <table>
 <tr>
-<td width="46%"><img src="docs/media/16-auto-move.gif" width="100%" alt="Auto move slider" /></td>
 <td>
 
 **What it does:** The slider travels by itself from one value to another over any duration, once, repeating or back and forth. A touch stops it.
@@ -867,6 +826,7 @@ VRDualSlider(
 **Use it for:** Playback of a day, progress previews, demos and tutorials.
 
 </td>
+<td width="250" align="center"><img src="docs/media/16-auto-move.gif" width="230" alt="Auto move slider" /></td>
 </tr>
 </table>
 
@@ -903,7 +863,7 @@ AutoMoveEffect(
 
 <table>
 <tr>
-<td width="46%"><img src="docs/media/17-gradient-presets.gif" width="100%" alt="Gradient presets slider" /></td>
+<td width="250" align="center"><img src="docs/media/17-gradient-presets.gif" width="230" alt="Gradient presets slider" /></td>
 <td>
 
 **What it does:** 10 ready-made gradients blended in OKLab, so the colors stay vivid where they meet.
@@ -938,7 +898,6 @@ VRSliderDefaults.track(activeGradient = SliderGradient.Aurora.toColors())
 
 <table>
 <tr>
-<td width="46%"><img src="docs/media/18-vertical.gif" width="100%" alt="Vertical slider" /></td>
 <td>
 
 **What it does:** Every slider type also works vertically, with the lowest value at the bottom.
@@ -946,6 +905,7 @@ VRSliderDefaults.track(activeGradient = SliderGradient.Aurora.toColors())
 **Use it for:** Floors, levels, equalizers, compact side panels.
 
 </td>
+<td width="250" align="center"><img src="docs/media/18-vertical.gif" width="230" alt="Vertical slider" /></td>
 </tr>
 </table>
 
@@ -983,7 +943,7 @@ VRRangeSlider(
 
 <table>
 <tr>
-<td width="46%"><img src="docs/media/19-disabled.png" width="100%" alt="Disabled slider" /></td>
+<td width="250" align="center"><img src="docs/media/19-disabled.png" width="230" alt="Disabled slider" /></td>
 <td>
 
 **What it does:** A dimmed, read-only state that keeps the values visible.
@@ -1011,9 +971,10 @@ VRRangeSlider(value = plan, onValueChange = {}, enabled = false)
 ```
 </details>
 
----
+<br/>
 
-## 🚀 Quick start
+<a name="quickstart"></a>
+<img src="docs/readme/header-quickstart.svg" width="100%" alt="Quick start" />
 
 ### XML
 
@@ -1064,9 +1025,10 @@ val slider = VRRangeSlider.create(context, SliderAnimation.Bouncy)
 val dial = VRCircularRangeSlider.create(context, SliderAnimation.Elastic)
 ```
 
----
+<br/>
 
-## 🧰 Features
+<a name="features"></a>
+<img src="docs/readme/header-features.svg" width="100%" alt="Features" />
 
 ### Slider modes
 
@@ -1216,9 +1178,10 @@ slider.valueFormatter = ValueFormatter.decimal("#,##0").withPrefix("$")
 slider.valueFormatter = ValueFormatter.timeOfDay(is24Hour = false)
 ```
 
----
+<br/>
 
-## 📖 XML attribute reference
+<a name="reference"></a>
+<img src="docs/readme/header-reference.svg" width="100%" alt="XML attribute reference" />
 
 <details>
 <summary><b>Values and behaviour</b></summary>
@@ -1313,9 +1276,10 @@ slider.valueFormatter = ValueFormatter.timeOfDay(is24Hour = false)
 | `vrs_centerCaption` / `vrs_centerCaptionColor` | | Small caption under the value |
 </details>
 
----
+<br/>
 
-## 🧱 Jetpack Compose
+<a name="compose"></a>
+<img src="docs/readme/header-compose.svg" width="100%" alt="Jetpack Compose" />
 
 | Composable | Purpose |
 |---|---|
@@ -1353,24 +1317,26 @@ VRCircularRangeSlider(
 )
 ```
 
----
+<br/>
 
-## 📱 Sample app
+<a name="sample"></a>
+<img src="docs/readme/header-sample.svg" width="100%" alt="Sample app" />
 
 The `app` module shows all 19 types three times: XML with ViewBinding, two-way DataBinding with a ViewModel,
 and Jetpack Compose. Open the project in Android Studio and run the `app` configuration.
 
----
+<br/>
 
-## 👤 Author
+<a name="author"></a>
+<img src="docs/readme/header-author.svg" width="100%" alt="Author and license" />
 
 **Vivek** · [@vivekkumar9798](https://github.com/vivekkumar9798)
 
 VRRangeSlider is designed and maintained by Vivek as the sole author.
 
----
+<br/>
 
-## 📄 License
+### License
 
 ```
 Copyright 2026 Vivek
