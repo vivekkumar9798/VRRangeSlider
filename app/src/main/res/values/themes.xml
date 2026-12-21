@@ -1,0 +1,34 @@
+<resources>
+    <style name="Base.Theme.VRRangeSlider" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/cobalt</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/cobalt_soft</item>
+        <item name="colorSecondary">@color/marigold</item>
+        <item name="colorSecondaryContainer">@color/cobalt_soft</item>
+        <item name="colorOnSecondaryContainer">@color/cobalt</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="colorOnSurfaceVariant">@color/slate</item>
+        <item name="colorOutline">@color/hairline</item>
+        <item name="android:colorBackground">@color/mist</item>
+        <item name="android:windowBackground">@color/mist</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Showcase.Control</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Showcase.Body</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Showcase.Control</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Showcase.Control</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Showcase.Activity</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="showcaseChipStyle">@style/Showcase.Chip</item>
+        <item name="vrs_sliderStyle">@style/Showcase.Slider</item>
+        <item name="vrs_circularSliderStyle">@style/Showcase.CircularSlider</item>
+    </style>
+
+    <style name="Theme.VRRangeSlider" parent="Base.Theme.VRRangeSlider" />
+
+    <style name="Animation.Showcase.Activity" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/screen_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/screen_hold_out</item>
+        <item name="android:activityCloseEnterAnimation">@anim/screen_hold_in</item>
+        <item name="android:activityCloseExitAnimation">@anim/screen_exit</item>
+    </style>
+</resources>

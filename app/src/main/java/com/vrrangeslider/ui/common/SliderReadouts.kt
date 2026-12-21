@@ -1,0 +1,74 @@
+package com.vrrangeslider.ui.common
+
+import com.vr.rangeslider.core.format.ValueFormatter
+import kotlin.math.roundToInt
+
+object SliderReadouts {
+
+    val time: ValueFormatter = ValueFormatter.timeOfDay()
+    val clock: ValueFormatter = ValueFormatter.timeOfDay(is24Hour = true)
+    val money: ValueFormatter = ValueFormatter.decimal("#,##0").withPrefix("$")
+    val kilometres: ValueFormatter = ValueFormatter.decimal("0").withSuffix(" km")
+    val percent: ValueFormatter = ValueFormatter { value ->
+        val rounded = value.roundToInt()
+        if (rounded > 0) "+$rounded%" else "$rounded%"
+    }
+    val plainFormatter: ValueFormatter = ValueFormatter.decimal("0")
+    val ratingLabels = listOf("Poor", "Fair", "Good", "Great", "Superb")
+    val rating: ValueFormatter = ValueFormatter { ratingLabels.getOrElse(it.roundToInt() - 1) { "" } }
+
+    fun radius(value: Float) = kilometres.format(value)
+
+    fun dual(you: Float, market: Float): String {
+        val gap = kotlin.math.abs(you - market)
+        val side = when {
+            gap < 1f -> "level with the market"
+            you < market -> "${money.format(gap)} under the market"
+            else -> "${money.format(gap)} over the market"
+        }
+        return "You ${money.format(you)}, $side"
+    }
+
+    fun autoMove(start: Float, end: Float, duration: String) = "${time.format(start)} to ${time.format(end)} in $duration"
+
+    fun gradient(name: String, start: Float, end: Float) = "$name, ${start.roundToInt()} to ${end.roundToInt()}"
+
+    fun budget(start: Float, end: Float) = "${money.format(start)} to ${money.format(end)}"
+
+    fun hours(start: Float, end: Float) = "${time.format(start)} to ${time.format(end)}"
+
+    fun split(values: List<Float>) = values.chunked(2).joinToString(", ") { "${clock.format(it[0])} to ${clock.format(it[1])}" }
+
+    fun adjustment(value: Float) = percent.format(value)
+
+    fun crew(start: Float, end: Float) = "${start.roundToInt()} to ${end.roundToInt()} people"
+
+    fun rating(start: Float, end: Float) = "${rating.format(start)} to ${rating.format(end)}"
+
+    fun distance(start: Float, end: Float) = "${kilometres.format(start)} to ${kilometres.format(end)}"
+
+    fun urgency(start: Float, end: Float) = "Score ${start.roundToInt()} to ${end.roundToInt()}"
+
+    fun experience(start: Float, end: Float) = "${start.roundToInt()} to ${end.roundToInt()} years"
+
+    fun floors(start: Float, end: Float, load: Float) =
+        "Floor ${start.roundToInt()} to ${end.roundToInt()}, up to ${load.roundToInt()} kg"
+
+    val kilograms: ValueFormatter = ValueFormatter.decimal("0").withSuffix(" kg")
+
+    fun surge(start: Float, end: Float, shadeStart: Float, shadeEnd: Float) =
+        "${hours(start, end)}, shades ${shadeStart.roundToInt()} to ${shadeEnd.roundToInt()}"
+
+    fun dials(start: Float, end: Float, fee: Float) = "${hours(start, end)}, fee ${fee.roundToInt()}%"
+
+    val feePercent: ValueFormatter = ValueFormatter.decimal("0").withSuffix("%")
+
+    fun plain(start: Float, end: Float) = "${start.roundToInt()} to ${end.roundToInt()}"
+
+    fun duration(start: Float, end: Float): String {
+        val minutes = (end - start).roundToInt()
+        val hours = minutes / 60
+        val rest = minutes % 60
+        return if (rest == 0) "$hours h" else "$hours h $rest min"
+    }
+}

@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <declare-styleable name="VrsRangeSlider">
+        <attr name="android:enabled" />
+        <attr name="vrs_mode" format="enum">
+            <enum name="single" value="0" />
+            <enum name="range" value="1" />
+            <enum name="centered" value="2" />
+            <enum name="dual" value="3" />
+        </attr>
+        <attr name="vrs_rangeCount" format="integer" />
+        <attr name="vrs_values" format="reference" />
+        <attr name="vrs_anchorValue" format="float" />
+        <attr name="vrs_valueFrom" format="float" />
+        <attr name="vrs_valueTo" format="float" />
+        <attr name="vrs_stepSize" format="float" />
+        <attr name="vrs_discreteValues" format="reference" />
+        <attr name="vrs_startValue" format="float" />
+        <attr name="vrs_endValue" format="float" />
+        <attr name="vrs_value" format="float" />
+        <attr name="vrs_minSeparation" format="float" />
+        <attr name="vrs_thumbCollision" format="enum">
+            <enum name="block" value="0" />
+            <enum name="push" value="1" />
+        </attr>
+        <attr name="vrs_orientation" format="enum">
+            <enum name="horizontal" value="0" />
+            <enum name="vertical" value="1" />
+        </attr>
+
+        <attr name="vrs_snapMode" format="enum">
+            <enum name="immediate" value="0" />
+            <enum name="onRelease" value="1" />
+        </attr>
+
+        <attr name="vrs_trackHeight" format="dimension" />
+        <attr name="vrs_activeTrackHeight" format="dimension" />
+        <attr name="vrs_trackCornerRadius" format="dimension" />
+        <attr name="vrs_trackColor" format="color" />
+        <attr name="vrs_activeTrackColor" format="color" />
+        <attr name="vrs_activeTrackStartColor" format="color" />
+        <attr name="vrs_gradientPreset" format="enum">
+            <enum name="ocean" value="0" />
+            <enum name="sunset" value="1" />
+            <enum name="aurora" value="2" />
+            <enum name="twilight" value="3" />
+            <enum name="mint" value="4" />
+            <enum name="ember" value="5" />
+            <enum name="berry" value="6" />
+            <enum name="lagoon" value="7" />
+            <enum name="heat" value="8" />
+            <enum name="graphite" value="9" />
+        </attr>
+        <attr name="vrs_activeTrackCenterColor" format="color" />
+        <attr name="vrs_activeTrackEndColor" format="color" />
+        <attr name="vrs_gradientSpan" format="enum">
+            <enum name="track" value="0" />
+            <enum name="activeRange" value="1" />
+        </attr>
+
+        <attr name="vrs_rangeColors" format="reference" />
+        <attr name="vrs_tintThumbsWithRangeColor" format="boolean" />
+        <attr name="vrs_highlightActiveRange" format="boolean" />
+        <attr name="vrs_showTicks" format="boolean" />
+        <attr name="vrs_tickSize" format="dimension" />
+        <attr name="vrs_tickColor" format="color" />
+        <attr name="vrs_activeTickColor" format="color" />
+        <attr name="vrs_showTickLabels" format="boolean" />
+        <attr name="vrs_tickLabels" format="reference" />
+        <attr name="vrs_tickLabelEvery" format="integer" />
+        <attr name="vrs_tickLabelColor" format="color" />
+        <attr name="vrs_activeTickLabelColor" format="color" />
+        <attr name="vrs_tickLabelTextSize" format="dimension" />
+        <attr name="vrs_tickLabelMargin" format="dimension" />
+        <attr name="vrs_tickLabelPosition" format="enum">
+            <enum name="below" value="0" />
+            <enum name="above" value="1" />
+        </attr>
+
+        <attr name="vrs_thumbShape" format="enum">
+            <enum name="circle" value="0" />
+            <enum name="roundedRect" value="1" />
+            <enum name="diamond" value="2" />
+        </attr>
+        <attr name="vrs_thumbWidth" format="dimension" />
+        <attr name="vrs_thumbHeight" format="dimension" />
+        <attr name="vrs_thumbCornerRadius" format="dimension" />
+        <attr name="vrs_thumbColor" format="color" />
+        <attr name="vrs_thumbStrokeColor" format="color" />
+        <attr name="vrs_thumbStrokeWidth" format="dimension" />
+        <attr name="vrs_thumbElevation" format="dimension" />
+        <attr name="vrs_thumbDrawable" format="reference" />
+        <attr name="vrs_thumbIcon" format="reference" />
+        <attr name="vrs_startThumbIcon" format="reference" />
+        <attr name="vrs_endThumbIcon" format="reference" />
+        <attr name="vrs_thumbImage" format="reference" />
+        <attr name="vrs_startThumbImage" format="reference" />
+        <attr name="vrs_endThumbImage" format="reference" />
+        <attr name="vrs_thumbIconTint" format="color" />
+        <attr name="vrs_thumbIconSize" format="dimension" />
+        <attr name="vrs_thumbPressedScale" format="float" />
+        <attr name="vrs_haloRadius" format="dimension" />
+        <attr name="vrs_haloColor" format="color" />
+        <attr name="vrs_thumbTouchSize" format="dimension" />
+
+        <attr name="vrs_tooltipMode" format="enum">
+            <enum name="never" value="0" />
+            <enum name="whileDragging" value="1" />
+            <enum name="afterFirstTouch" value="2" />
+            <enum name="always" value="3" />
+        </attr>
+        <attr name="vrs_tooltipBackgroundColor" format="color" />
+        <attr name="vrs_tooltipTextColor" format="color" />
+        <attr name="vrs_tooltipTextSize" format="dimension" />
+        <attr name="vrs_tooltipCornerRadius" format="dimension" />
+        <attr name="vrs_tooltipPaddingHorizontal" format="dimension" />
+        <attr name="vrs_tooltipPaddingVertical" format="dimension" />
+        <attr name="vrs_tooltipArrowSize" format="dimension" />
+        <attr name="vrs_tooltipMargin" format="dimension" />
+        <attr name="vrs_tooltipMinWidth" format="dimension" />
+        <attr name="vrs_mergeTooltips" format="boolean" />
+        <attr name="vrs_rangeSeparator" format="string" />
+        <attr name="vrs_labelPrefix" format="string" />
+        <attr name="vrs_labelSuffix" format="string" />
+        <attr name="vrs_labelFormat" format="enum">
+            <enum name="number" value="0" />
+            <enum name="time12h" value="1" />
+            <enum name="time24h" value="2" />
+        </attr>
+
+        <attr name="vrs_fontFamily" format="reference" />
+        <attr name="vrs_hapticFeedback" format="boolean" />
+        <attr name="vrs_activeTrackImage" format="reference" />
+        <attr name="vrs_activeTrackImageMode" format="enum">
+            <enum name="stretch" value="0" />
+            <enum name="fill" value="1" />
+            <enum name="tile" value="2" />
+        </attr>
+        <attr name="vrs_animation" format="enum">
+            <enum name="none" value="0" />
+            <enum name="smooth" value="1" />
+            <enum name="snappy" value="2" />
+            <enum name="gentle" value="3" />
+            <enum name="linear" value="4" />
+            <enum name="bouncy" value="5" />
+            <enum name="elastic" value="6" />
+            <enum name="bounce" value="7" />
+        </attr>
+                <attr name="vrs_animationDuration" format="integer" />
+    </declare-styleable>
+
+    <attr name="vrs_sliderStyle" format="reference" />
+
+    <declare-styleable name="VrsCircularRangeSlider">
+        <attr name="android:enabled" />
+        <attr name="vrs_activeTickColor" />
+        <attr name="vrs_activeTrackCenterColor" />
+        <attr name="vrs_activeTrackColor" />
+        <attr name="vrs_activeTrackEndColor" />
+        <attr name="vrs_activeTrackStartColor" />
+        <attr name="vrs_gradientPreset" />
+        <attr name="vrs_anchorValue" />
+        <attr name="vrs_animation" />
+        <attr name="vrs_animationDuration" />
+        <attr name="vrs_centerCaption" format="string" />
+        <attr name="vrs_centerCaptionColor" format="color" />
+        <attr name="vrs_centerTextColor" format="color" />
+        <attr name="vrs_centerTextSize" format="dimension" />
+        <attr name="vrs_discreteValues" />
+        <attr name="vrs_endThumbIcon" />
+        <attr name="vrs_endValue" />
+        <attr name="vrs_fontFamily" />
+        <attr name="vrs_haloColor" />
+        <attr name="vrs_hapticFeedback" />
+        <attr name="vrs_highlightActiveRange" />
+        <attr name="vrs_labelFormat" />
+        <attr name="vrs_labelPrefix" />
+        <attr name="vrs_labelSuffix" />
+        <attr name="vrs_minSeparation" />
+        <attr name="vrs_mode" />
+        <attr name="vrs_rangeColors" />
+        <attr name="vrs_rangeCount" />
+        <attr name="vrs_rangeSeparator" />
+        <attr name="vrs_showCenterLabel" format="boolean" />
+        <attr name="vrs_showTicks" />
+        <attr name="vrs_snapMode" />
+        <attr name="vrs_startAngle" format="float" />
+        <attr name="vrs_direction" format="enum">
+            <enum name="clockwise" value="0" />
+            <enum name="anticlockwise" value="1" />
+        </attr>
+        <attr name="vrs_startThumbIcon" />
+        <attr name="vrs_startValue" />
+        <attr name="vrs_stepSize" />
+        <attr name="vrs_sweepAngle" format="float" />
+        <attr name="vrs_thumbCollision" />
+        <attr name="vrs_thumbColor" />
+        <attr name="vrs_thumbElevation" />
+        <attr name="vrs_thumbIcon" />
+        <attr name="vrs_thumbImage" />
+        <attr name="vrs_startThumbImage" />
+        <attr name="vrs_endThumbImage" />
+        <attr name="vrs_thumbIconSize" />
+        <attr name="vrs_thumbIconTint" />
+        <attr name="vrs_thumbStrokeColor" />
+        <attr name="vrs_thumbStrokeWidth" />
+        <attr name="vrs_thumbWidth" />
+        <attr name="vrs_tickColor" />
+        <attr name="vrs_tintThumbsWithRangeColor" />
+        <attr name="vrs_trackColor" />
+        <attr name="vrs_trackHeight" />
+        <attr name="vrs_value" />
+        <attr name="vrs_valueFrom" />
+        <attr name="vrs_valueTo" />
+        <attr name="vrs_values" />
+    </declare-styleable>
+
+    <attr name="vrs_circularSliderStyle" format="reference" />
+</resources>

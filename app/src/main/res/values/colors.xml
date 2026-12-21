@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cobalt">#FF2747E8</color>
+    <color name="cobalt_soft">#FFE3E8FF</color>
+    <color name="marigold">#FFFFB020</color>
+    <color name="coral">#FFFF6B5B</color>
+    <color name="teal">#FF0FA37F</color>
+    <color name="ink">#FF141B2D</color>
+    <color name="slate">#FF66708A</color>
+    <color name="mist">#FFEEF1F7</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="hairline">#FFE2E6EF</color>
+    <color name="track">#1F2747E8</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="violet">#FF7B3FF2</color>
+    <color name="pink">#FFF2508B</color>
+    <color name="sky">#FF2BB5E8</color>
+    <color name="hero_start">#FF1E1B6E</color>
+    <color name="hero_middle">#FF2F45D8</color>
+    <color name="hero_end">#FF0EA5E9</color>
+    <color name="on_hero">#FFFFFFFF</color>
+    <color name="on_hero_soft">#CCFFFFFF</color>
+    <color name="hero_track">#40FFFFFF</color>
+    <color name="card_shadow">#331E1B6E</color>
+</resources>

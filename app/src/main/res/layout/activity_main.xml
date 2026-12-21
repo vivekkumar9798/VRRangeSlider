@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mist"
+    tools:context=".ui.home.MainActivity">
+
+<androidx.core.widget.NestedScrollView
+    android:id="@+id/scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:id="@+id/hero"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <com.vrrangeslider.ui.common.GradientHeroView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <LinearLayout
+                android:id="@+id/heroContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="24dp"
+                android:paddingTop="20dp"
+                android:paddingBottom="72dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_greeting"
+                    android:textAppearance="@style/TextAppearance.Showcase.HeroBody" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/home_question"
+                    android:textAppearance="@style/TextAppearance.Showcase.HeroTitle" />
+
+                <com.vr.rangeslider.views.VRCircularRangeSlider
+                    android:id="@+id/dialHero"
+                    style="@style/Showcase.HeroDial"
+                    android:layout_width="260dp"
+                    android:layout_height="260dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="16dp"
+                    android:contentDescription="@string/title_hours"
+                    app:vrs_endThumbIcon="@drawable/ic_bedtime"
+                    app:vrs_endValue="780"
+                    app:vrs_labelFormat="time12h"
+                    app:vrs_minSeparation="60"
+                    app:vrs_rangeSeparator="&#10;"
+                    app:vrs_startAngle="-90"
+                    app:vrs_startThumbIcon="@drawable/ic_light_mode"
+                    app:vrs_startValue="660"
+                    app:vrs_stepSize="30"
+                    app:vrs_sweepAngle="360"
+                    app:vrs_valueFrom="0"
+                    app:vrs_valueTo="1440" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:text="@string/home_hint"
+                    android:textAppearance="@style/TextAppearance.Showcase.HeroBody" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Showcase.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="-44dp"
+            app:contentPadding="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingVertical="8dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="4dp"
+                    android:text="@string/home_explore"
+                    android:textAppearance="@style/TextAppearance.Showcase.Title" />
+
+                <include
+                    android:id="@+id/rowXml"
+                    layout="@layout/view_nav_row" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="78dp"
+                    android:background="@color/hairline" />
+
+                <include
+                    android:id="@+id/rowBinding"
+                    layout="@layout/view_nav_row" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="78dp"
+                    android:background="@color/hairline" />
+
+                <include
+                    android:id="@+id/rowCompose"
+                    layout="@layout/view_nav_row" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="32dp"
+            android:text="@string/home_footer"
+            android:textAppearance="@style/TextAppearance.Showcase.Body" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>
+
+    <View
+        android:id="@+id/statusScrim"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:background="@drawable/bg_status_scrim" />
+</FrameLayout>

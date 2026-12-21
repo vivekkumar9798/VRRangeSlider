@@ -1,0 +1,4 @@
+jdk:
+  - openjdk17
+install:
+  - ./gradlew publishReleasePublicationToMavenLocal -PvrsGroup=com.github.$GROUP.$ARTIFACT -PvrsVersion=$VERSION --no-configuration-cache

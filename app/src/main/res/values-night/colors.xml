@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cobalt">#FF7B90FF</color>
+    <color name="cobalt_soft">#FF26305A</color>
+    <color name="ink">#FFE8ECF6</color>
+    <color name="slate">#FF9AA3BC</color>
+    <color name="mist">#FF0E1424</color>
+    <color name="surface">#FF182036</color>
+    <color name="hairline">#FF263049</color>
+    <color name="track">#337B90FF</color>
+</resources>

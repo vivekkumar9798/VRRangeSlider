@@ -1,0 +1,1029 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mist"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/appBar"
+        layout="@layout/view_screen_hero" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginTop="-40dp"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:id="@+id/content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layoutAnimation="@anim/cards_layout"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="24dp">
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerRadius"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderRadius"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                    app:vrs_mode="single"
+                    app:vrs_valueFrom="1"
+                    app:vrs_valueTo="50"
+                    app:vrs_stepSize="1"
+                    app:vrs_value="15"
+                    app:vrs_labelSuffix=" km"
+                    app:vrs_thumbColor="@color/cobalt"
+                    app:vrs_thumbStrokeWidth="0dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerBudget"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderBudget"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                    app:vrs_valueFrom="0"
+                    app:vrs_valueTo="5000"
+                    app:vrs_stepSize="50"
+                    app:vrs_startValue="800"
+                    app:vrs_endValue="2400"
+                    app:vrs_labelPrefix="$"
+                    app:vrs_tooltipMode="always"
+                    app:vrs_activeTrackStartColor="@color/marigold"
+                    app:vrs_activeTrackEndColor="@color/coral"
+                    app:vrs_gradientSpan="activeRange"
+                    app:vrs_thumbStrokeColor="@color/coral"
+                    app:vrs_tooltipBackgroundColor="@color/coral" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerSplit"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderSplit"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                    app:vrs_valueFrom="0"
+                    app:vrs_valueTo="1440"
+                    app:vrs_stepSize="30"
+                    app:vrs_rangeCount="2"
+                    app:vrs_values="@array/split_shift_values"
+                    app:vrs_minSeparation="30"
+                    app:vrs_rangeColors="@array/split_shift_colors"
+                    app:vrs_labelFormat="time24h"
+                    app:vrs_showTickLabels="true"
+                    app:vrs_tickLabelEvery="12"
+                    app:vrs_tickLabelTextSize="10sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerAdjust"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderAdjust"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                    app:vrs_mode="centered"
+                    app:vrs_valueFrom="-50"
+                    app:vrs_valueTo="50"
+                    app:vrs_anchorValue="0"
+                    app:vrs_stepSize="5"
+                    app:vrs_value="10"
+                    app:vrs_labelSuffix="%"
+                    app:vrs_showTicks="true" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerCrew"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderCrew"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                    app:vrs_valueFrom="1"
+                    app:vrs_valueTo="12"
+                    app:vrs_stepSize="1"
+                    app:vrs_startValue="2"
+                    app:vrs_endValue="4"
+                    app:vrs_minSeparation="1"
+                    app:vrs_thumbCollision="push"
+                    app:vrs_tooltipMode="whileDragging"
+                    app:vrs_snapMode="onRelease"
+                    app:vrs_showTicks="true"
+                    app:vrs_thumbShape="roundedRect"
+                    app:vrs_thumbWidth="34dp"
+                    app:vrs_thumbHeight="22dp"
+                    app:vrs_thumbCornerRadius="11dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerRating"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderRating"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                    app:vrs_valueFrom="1"
+                    app:vrs_valueTo="5"
+                    app:vrs_discreteValues="@array/rating_values"
+                    app:vrs_startValue="2"
+                    app:vrs_endValue="4"
+                    app:vrs_showTicks="true"
+                    app:vrs_showTickLabels="true"
+                    app:vrs_tickLabels="@array/rating_labels"
+                    app:vrs_tooltipMode="never"
+                    app:vrs_thumbShape="roundedRect"
+                    app:vrs_thumbCornerRadius="7dp"
+                    app:vrs_trackHeight="12dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerHours"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderHours"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                    app:vrs_valueFrom="0"
+                    app:vrs_valueTo="1440"
+                    app:vrs_stepSize="30"
+                    app:vrs_startValue="540"
+                    app:vrs_endValue="1080"
+                    app:vrs_minSeparation="60"
+                    app:vrs_labelFormat="time12h"
+                    app:vrs_showTickLabels="true"
+                    app:vrs_tickLabelEvery="12"
+                    app:vrs_tickLabelTextSize="10sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerDistance"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderDistance"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                    app:vrs_valueFrom="0"
+                    app:vrs_valueTo="100"
+                    app:vrs_stepSize="1"
+                    app:vrs_startValue="5"
+                    app:vrs_endValue="40"
+                    app:vrs_labelSuffix=" km"
+                    app:vrs_startThumbIcon="@drawable/ic_home"
+                    app:vrs_endThumbIcon="@drawable/ic_flag"
+                    app:vrs_thumbIconTint="@color/cobalt"
+                    app:vrs_thumbWidth="32dp"
+                    app:vrs_thumbIconSize="16dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerUrgency"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderUrgency"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                    app:vrs_valueFrom="0"
+                    app:vrs_valueTo="100"
+                    app:vrs_startValue="20"
+                    app:vrs_endValue="45"
+                    app:vrs_trackHeight="10dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerPackage"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderPackage"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                    app:vrs_valueFrom="0"
+                    app:vrs_valueTo="1000"
+                    app:vrs_stepSize="25"
+                    app:vrs_startValue="250"
+                    app:vrs_endValue="600"
+                    app:vrs_labelPrefix="$"
+                    app:vrs_animation="gentle" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipsAnimation"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipSmooth"
+                        style="@style/Showcase.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="@string/animation_smooth" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipBouncy"
+                        style="@style/Showcase.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/animation_bouncy" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipElastic"
+                        style="@style/Showcase.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/animation_elastic" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipBounce"
+                        style="@style/Showcase.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/animation_bounce" />
+                </com.google.android.material.chip.ChipGroup>
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipsPackage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipBasic"
+                        style="@style/Showcase.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/preset_basic" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipStandard"
+                        style="@style/Showcase.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="@string/preset_standard" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipPremium"
+                        style="@style/Showcase.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/preset_premium" />
+                </com.google.android.material.chip.ChipGroup>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerExperience"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderExperience"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                    app:vrs_valueFrom="0"
+                    app:vrs_valueTo="20"
+                    app:vrs_stepSize="5"
+                    app:vrs_startValue="5"
+                    app:vrs_endValue="15"
+                    app:vrs_showTickLabels="true"
+                    app:vrs_tickLabelPosition="above"
+                    app:vrs_tooltipMode="never"
+                    app:vrs_trackCornerRadius="0dp"
+                    app:vrs_trackHeight="10dp"
+                    app:vrs_thumbShape="roundedRect"
+                    app:vrs_thumbCornerRadius="4dp"
+                    app:vrs_thumbWidth="14dp"
+                    app:vrs_thumbHeight="26dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerImage"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderSurge"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:contentDescription="@string/label_surge"
+                        app:vrs_activeTrackImage="@drawable/range_stripes"
+                        app:vrs_activeTrackImageMode="tile"
+                        app:vrs_endValue="1260"
+                        app:vrs_labelFormat="time12h"
+                        app:vrs_minSeparation="60"
+                        app:vrs_startValue="960"
+                        app:vrs_stepSize="30"
+                        app:vrs_thumbStrokeColor="@color/ink"
+                        app:vrs_trackHeight="14dp"
+                        app:vrs_valueFrom="0"
+                        app:vrs_valueTo="1440" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/label_surge"
+                        android:textAppearance="@style/TextAppearance.Showcase.Body" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderShades"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:contentDescription="@string/label_shades"
+                        app:vrs_activeTrackImage="@drawable/range_spectrum"
+                        app:vrs_activeTrackImageMode="fill"
+                        app:vrs_endValue="220"
+                        app:vrs_startValue="80"
+                        app:vrs_stepSize="1"
+                        app:vrs_thumbStrokeColor="@color/ink"
+                        app:vrs_trackHeight="14dp"
+                        app:vrs_valueFrom="0"
+                        app:vrs_valueTo="360" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/label_shades"
+                        android:textAppearance="@style/TextAppearance.Showcase.Body" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerDials"
+                        layout="@layout/view_section_header" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <com.vr.rangeslider.views.VRCircularRangeSlider
+                            android:id="@+id/dialShift"
+                            android:layout_width="0dp"
+                            android:layout_height="170dp"
+                            android:layout_weight="1"
+                            android:contentDescription="@string/caption_shift"
+                            app:vrs_centerCaption="@string/caption_shift"
+                            app:vrs_endThumbIcon="@drawable/ic_bedtime"
+                            app:vrs_endValue="1080"
+                            app:vrs_labelFormat="time12h"
+                            app:vrs_minSeparation="60"
+                            app:vrs_rangeSeparator="&#10;"
+                            app:vrs_startAngle="-90"
+                            app:vrs_startThumbIcon="@drawable/ic_light_mode"
+                            app:vrs_startValue="540"
+                            app:vrs_stepSize="30"
+                            app:vrs_sweepAngle="360"
+                            app:vrs_thumbIconTint="@color/cobalt"
+                            app:vrs_valueFrom="0"
+                            app:vrs_valueTo="1440" />
+
+                        <com.vr.rangeslider.views.VRCircularRangeSlider
+                            android:id="@+id/dialFee"
+                            android:layout_width="0dp"
+                            android:layout_height="170dp"
+                            android:layout_weight="1"
+                            android:contentDescription="@string/caption_fee"
+                            app:vrs_activeTrackEndColor="@color/coral"
+                            app:vrs_activeTrackStartColor="@color/marigold"
+                            app:vrs_animation="bouncy"
+                            app:vrs_centerCaption="@string/caption_fee"
+                            app:vrs_labelSuffix="%"
+                            app:vrs_mode="single"
+                            app:vrs_showTicks="true"
+                            app:vrs_stepSize="5"
+                            app:vrs_thumbStrokeColor="@color/coral"
+                            app:vrs_value="15"
+                            app:vrs_valueFrom="0"
+                            app:vrs_valueTo="30" />
+                    </LinearLayout>
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chipsDirection"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="8dp"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipClockwise"
+                        style="@style/Showcase.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="@string/direction_clockwise" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipAnticlockwise"
+                            style="@style/Showcase.Chip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/direction_anticlockwise" />
+                    </com.google.android.material.chip.ChipGroup>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerPhoto"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderPhoto"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:vrs_endThumbImage="@drawable/thumb_night"
+                        app:vrs_endValue="1320"
+                        app:vrs_gradientPreset="sunset"
+                        app:vrs_minSeparation="120"
+                        app:vrs_startThumbImage="@drawable/thumb_sunrise"
+                        app:vrs_startValue="360"
+                        app:vrs_stepSize="30"
+                        app:vrs_thumbHeight="40dp"
+                        app:vrs_thumbStrokeColor="@color/white"
+                        app:vrs_thumbStrokeWidth="3dp"
+                        app:vrs_thumbWidth="40dp"
+                        app:vrs_trackHeight="10dp"
+                        app:vrs_valueFrom="0"
+                        app:vrs_valueTo="1440" />
+
+                    <com.vr.rangeslider.views.VRCircularRangeSlider
+                        android:id="@+id/dialPhoto"
+                        android:layout_width="match_parent"
+                        android:layout_height="200dp"
+                        android:layout_marginTop="8dp"
+                        app:vrs_endThumbImage="@drawable/thumb_night"
+                        app:vrs_endValue="1320"
+                        app:vrs_gradientPreset="twilight"
+                        app:vrs_labelFormat="time12h"
+                        app:vrs_minSeparation="120"
+                        app:vrs_rangeSeparator="&#10;"
+                        app:vrs_startAngle="-90"
+                        app:vrs_startThumbImage="@drawable/thumb_sunrise"
+                        app:vrs_startValue="360"
+                        app:vrs_stepSize="30"
+                        app:vrs_sweepAngle="360"
+                        app:vrs_thumbStrokeColor="@color/white"
+                        app:vrs_thumbWidth="40dp"
+                        app:vrs_valueFrom="0"
+                        app:vrs_valueTo="1440" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/photo_hint"
+                        android:textAppearance="@style/TextAppearance.Showcase.Body" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/buttonStartPhoto"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/action_start_photo"
+                            app:icon="@drawable/ic_image" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/buttonEndPhoto"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:text="@string/action_end_photo"
+                            app:icon="@drawable/ic_image" />
+                    </LinearLayout>
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chipsCrop"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipCropFace"
+                            style="@style/Showcase.Chip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checked="true"
+                            android:text="@string/crop_face" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipCropWhole"
+                            style="@style/Showcase.Chip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/crop_whole" />
+                    </com.google.android.material.chip.ChipGroup>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/buttonResetPhotos"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end"
+                        android:text="@string/action_reset_photos" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerDual"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderDual"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:vrs_endValue="620"
+                        app:vrs_mode="dual"
+                        app:vrs_startValue="450"
+                        app:vrs_stepSize="10"
+                        app:vrs_tooltipMode="always"
+                        app:vrs_valueFrom="0"
+                        app:vrs_valueTo="1000" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerAuto"
+                        layout="@layout/view_section_header" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/label_window"
+                        android:textAppearance="@style/TextAppearance.Showcase.Tag" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderAutoWindow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:vrs_endValue="1080"
+                        app:vrs_gradientPreset="ocean"
+                        app:vrs_minSeparation="60"
+                        app:vrs_startValue="480"
+                        app:vrs_stepSize="30"
+                        app:vrs_valueFrom="0"
+                        app:vrs_valueTo="1440" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/label_marker"
+                        android:textAppearance="@style/TextAppearance.Showcase.Tag" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderAutoMarker"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:vrs_gradientPreset="sunset"
+                        app:vrs_mode="single"
+                        app:vrs_tooltipMode="always"
+                        app:vrs_value="480"
+                        app:vrs_valueFrom="0"
+                        app:vrs_valueTo="1440" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/chipsDuration"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            app:selectionRequired="true"
+                            app:singleSelection="true">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip10s"
+                            style="@style/Showcase.Chip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checked="true"
+                            android:text="@string/duration_10s" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip30s"
+                            style="@style/Showcase.Chip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/duration_30s" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip1m"
+                            style="@style/Showcase.Chip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/duration_1m" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip5m"
+                            style="@style/Showcase.Chip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/duration_5m" />
+                        </com.google.android.material.chip.ChipGroup>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/buttonPlay"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="@string/action_play"
+                            app:icon="@drawable/ic_play" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerGradients"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderGradient"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:vrs_activeTrackHeight="10dp"
+                        app:vrs_endValue="85"
+                        app:vrs_gradientPreset="twilight"
+                        app:vrs_gradientSpan="track"
+                        app:vrs_startValue="10"
+                        app:vrs_valueFrom="0"
+                        app:vrs_valueTo="100" />
+
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:scrollbars="none">
+
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/chipsGradient"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            app:selectionRequired="true"
+                            app:singleLine="true"
+                            app:singleSelection="true" />
+                    </HorizontalScrollView>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerFloors"
+                        layout="@layout/view_section_header" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center_horizontal"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical">
+
+                            <com.vr.rangeslider.views.VRRangeSlider
+                                android:id="@+id/sliderFloors"
+                                android:layout_width="wrap_content"
+                                android:layout_height="240dp"
+                                android:contentDescription="@string/label_floors"
+                                app:vrs_endValue="12"
+                                app:vrs_minSeparation="1"
+                                app:vrs_orientation="vertical"
+                                app:vrs_showTickLabels="true"
+                                app:vrs_startValue="2"
+                                app:vrs_stepSize="1"
+                                app:vrs_tickLabelEvery="10"
+                                app:vrs_valueFrom="0"
+                                app:vrs_valueTo="30" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="@string/label_floors"
+                                android:textAppearance="@style/TextAppearance.Showcase.Body" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical">
+
+                            <com.vr.rangeslider.views.VRRangeSlider
+                                android:id="@+id/sliderLoad"
+                                android:layout_width="wrap_content"
+                                android:layout_height="240dp"
+                                android:contentDescription="@string/label_load"
+                                app:vrs_activeTrackEndColor="@color/coral"
+                                app:vrs_activeTrackStartColor="@color/marigold"
+                                app:vrs_mode="single"
+                                app:vrs_orientation="vertical"
+                                app:vrs_stepSize="5"
+                                app:vrs_thumbStrokeColor="@color/coral"
+                                app:vrs_tooltipBackgroundColor="@color/coral"
+                                app:vrs_tooltipMode="always"
+                                app:vrs_trackHeight="12dp"
+                                app:vrs_value="40"
+                                app:vrs_valueFrom="0"
+                                app:vrs_valueTo="80" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="@string/label_load"
+                                android:textAppearance="@style/TextAppearance.Showcase.Body" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerPlan"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderPlan"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                    android:enabled="false"
+                    app:vrs_startValue="30"
+                    app:vrs_endValue="70"
+                    app:vrs_thumbShape="diamond"
+                    app:vrs_tooltipMode="never" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

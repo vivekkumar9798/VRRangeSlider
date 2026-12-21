@@ -1,0 +1,147 @@
+<resources>
+    <string name="app_name">VRRangeSlider</string>
+
+    <string name="home_greeting">Your availability</string>
+    <string name="home_question">When are you taking jobs?</string>
+    <string name="home_hours_suffix">%1$s a day</string>
+    <string name="home_hint">Drag the sun and moon to set your day</string>
+    <string name="home_explore">See every slider type</string>
+    <string name="open_xml">XML Views</string>
+    <string name="open_xml_detail">19 types with ViewBinding</string>
+    <string name="open_data_binding">Data Binding</string>
+    <string name="open_data_binding_detail">Two-way with a ViewModel</string>
+    <string name="open_compose">Jetpack Compose</string>
+    <string name="open_compose_detail">The same 19, as composables</string>
+    <string name="home_footer">One engine drives both toolkits, so every slider behaves the same in XML and Compose.</string>
+
+    <string name="screen_xml_title">Slider gallery</string>
+    <string name="screen_xml_subtitle">19 types, built with XML Views and ViewBinding</string>
+    <string name="screen_compose_subtitle">The same 19 types, built with Jetpack Compose</string>
+    <string name="screen_binding_title">Quote filter</string>
+    <string name="screen_binding_subtitle">Two-way Data Binding with a ViewModel</string>
+    <string name="navigate_up">Back</string>
+
+    <string name="type_single">Single value</string>
+    <string name="type_range">Range</string>
+    <string name="type_multi">Multi-range</string>
+    <string name="type_centered">Centered</string>
+    <string name="type_stepped">Stepped and push</string>
+    <string name="type_discrete">Discrete labels</string>
+    <string name="type_time">Time of day</string>
+    <string name="type_icons">Icon thumbs</string>
+    <string name="type_colors">Color by position</string>
+    <string name="type_presets">Presets</string>
+    <string name="type_square">Square track</string>
+    <string name="type_disabled">Disabled</string>
+    <string name="type_vertical">Vertical</string>
+    <string name="type_image">Range image</string>
+    <string name="type_circular">Circular</string>
+
+    <string name="title_radius">Travel radius</string>
+    <string name="title_budget">Quote budget</string>
+    <string name="title_split">Split shift</string>
+    <string name="title_adjust">Rate adjustment</string>
+    <string name="title_crew">Crew size</string>
+    <string name="title_rating">Customer rating</string>
+    <string name="title_hours">Working hours</string>
+    <string name="title_distance">Service distance</string>
+    <string name="title_urgency">Job urgency</string>
+    <string name="title_package">Package price</string>
+    <string name="title_experience">Experience</string>
+    <string name="title_plan">Plan limit</string>
+    <string name="title_floors">Floors and load</string>
+    <string name="title_image">Range images</string>
+    <string name="title_dials">Dials and gauges</string>
+    <string name="caption_shift">Shift</string>
+    <string name="caption_fee">Fee</string>
+    <string name="label_surge">Surge hours, tiled stripes</string>
+    <string name="label_shades">Paint shades, image revealed by the range</string>
+    <string name="label_floors">Floors</string>
+    <string name="label_load">Load</string>
+
+    <string name="desc_radius">How far you will drive for a job.</string>
+    <string name="desc_budget">Only show jobs inside this budget.</string>
+    <string name="desc_split">Two working blocks in one day, each in its own color.</string>
+    <string name="desc_adjust">Raise or lower your standard rate from zero.</string>
+    <string name="desc_crew">Thumbs push each other and settle on a step when released.</string>
+    <string name="desc_rating">Snap to named levels instead of numbers.</string>
+    <string name="desc_hours">30 minute steps with at least one hour selected.</string>
+    <string name="desc_distance">From your base to the farthest job you accept.</string>
+    <string name="desc_urgency">The range turns from calm to urgent as you move it.</string>
+    <string name="desc_package">Pick a motion, then a package, and watch the thumbs travel.</string>
+    <string name="desc_experience">Square ends with labels above the track.</string>
+    <string name="desc_plan">Locked by your plan. Upgrade to change it.</string>
+    <string name="desc_floors">Which floors you carry items to, and the heaviest load per trip.</string>
+    <string name="desc_dials">A full circle for your day, or a gauge arc with a gap at the bottom.</string>
+    <string name="desc_image">Put your own image inside the selected range: tile it, stretch it, or reveal it.</string>
+
+    <string name="preset_basic">Basic</string>
+    <string name="preset_standard">Standard</string>
+    <string name="preset_premium">Premium</string>
+    <string name="animation_label">Motion</string>
+    <string name="animation_smooth">Smooth</string>
+    <string name="animation_bouncy">Bouncy</string>
+    <string name="animation_elastic">Elastic</string>
+    <string name="animation_bounce">Bounce</string>
+    <string name="reset">Reset</string>
+    <string name="binding_hint">The slider, the summary and the buttons all read and write the same ViewModel.</string>
+
+    <string-array name="rating_labels">
+        <item>Poor</item>
+        <item>Fair</item>
+        <item>Good</item>
+        <item>Great</item>
+        <item>Superb</item>
+    </string-array>
+
+    <array name="rating_values">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+    </array>
+
+    <array name="split_shift_values">
+        <item>420</item>
+        <item>660</item>
+        <item>840</item>
+        <item>1140</item>
+    </array>
+
+    <array name="split_shift_colors">
+        <item>@color/cobalt</item>
+        <item>@color/marigold</item>
+    </array>
+    <string name="type_dual">Dual</string>
+    <string name="type_auto">Auto move</string>
+    <string name="type_gradient">Gradients</string>
+    <string name="title_dual">Your price and the market</string>
+    <string name="desc_dual">Two free thumbs that can pass each other. Blue is your quote, coral is the local average.</string>
+    <string name="title_auto">Shift preview</string>
+    <string name="desc_auto">Pick a window, pick how long the trip takes, then press play. The marker travels the window on its own.</string>
+    <string name="title_gradients">Gradient presets</string>
+    <string name="desc_gradients">Ten ready-made gradients, blended in OKLab so the middle stays bright instead of turning grey.</string>
+    <string name="action_play">Play</string>
+    <string name="action_stop">Stop</string>
+    <string name="duration_10s">10 s</string>
+    <string name="duration_30s">30 s</string>
+    <string name="duration_1m">1 min</string>
+    <string name="duration_5m">5 min</string>
+    <string name="direction_clockwise">Clockwise</string>
+    <string name="direction_anticlockwise">Anticlockwise</string>
+    <string name="label_window">Window</string>
+    <string name="label_marker">Marker</string>
+    <string name="caption_you">You</string>
+    <string name="caption_market">Market</string>
+    <string name="type_photo">Photo thumbs</string>
+    <string name="title_photo">Day and night</string>
+    <string name="desc_photo">Your own pictures on the thumbs, cropped into a circle with a ring. Pick one from your gallery below.</string>
+    <string name="action_start_photo">Start photo</string>
+    <string name="action_end_photo">End photo</string>
+    <string name="action_reset_photos">Reset</string>
+    <string name="photo_hint">Pick any photo from your gallery for the start or end thumb.</string>
+    <string name="photo_failed">That photo could not be opened. Try another one.</string>
+    <string name="crop_face">Face only</string>
+    <string name="crop_whole">Whole photo</string>
+</resources>

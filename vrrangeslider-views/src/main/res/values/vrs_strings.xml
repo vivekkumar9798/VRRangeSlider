@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vrs_start_thumb_description">Range start</string>
+    <string name="vrs_end_thumb_description">Range end</string>
+    <string name="vrs_value_thumb_description">Value</string>
+    <string name="vrs_first_thumb_description">First value</string>
+    <string name="vrs_second_thumb_description">Second value</string>
+    <string name="vrs_multi_start_thumb_description">Range %1$d start</string>
+    <string name="vrs_multi_end_thumb_description">Range %1$d end</string>
+</resources>

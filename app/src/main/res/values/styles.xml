@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Showcase.Slider" parent="Vrs.Widget.RangeSlider">
+        <item name="vrs_fontFamily">@font/sora_semibold</item>
+        <item name="vrs_activeTrackColor">@color/cobalt</item>
+        <item name="vrs_trackColor">@color/track</item>
+        <item name="vrs_thumbStrokeColor">@color/cobalt</item>
+        <item name="vrs_tooltipBackgroundColor">@color/ink</item>
+        <item name="vrs_tooltipTextColor">@color/mist</item>
+        <item name="vrs_tooltipCornerRadius">10dp</item>
+        <item name="vrs_tickLabelColor">@color/slate</item>
+        <item name="vrs_activeTickLabelColor">@color/cobalt</item>
+        <item name="vrs_trackHeight">8dp</item>
+        <item name="vrs_tooltipMode">never</item>
+        <item name="vrs_thumbWidth">24dp</item>
+        <item name="vrs_thumbStrokeWidth">3dp</item>
+        <item name="vrs_thumbIconSize">13dp</item>
+    </style>
+
+    <style name="Showcase.CircularSlider" parent="Vrs.Widget.CircularRangeSlider">
+        <item name="vrs_fontFamily">@font/sora_bold</item>
+        <item name="vrs_activeTrackColor">@color/cobalt</item>
+        <item name="vrs_trackColor">@color/track</item>
+        <item name="vrs_thumbStrokeColor">@color/cobalt</item>
+        <item name="vrs_centerTextColor">@color/ink</item>
+        <item name="vrs_centerCaptionColor">@color/slate</item>
+        <item name="vrs_centerTextSize">18sp</item>
+        <item name="vrs_trackHeight">10dp</item>
+        <item name="vrs_thumbWidth">26dp</item>
+    </style>
+
+    <style name="TextAppearance.Showcase.Display" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="fontFamily">@font/sora_bold</item>
+        <item name="android:fontFamily">@font/sora_bold</item>
+        <item name="android:textSize">34sp</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="TextAppearance.Showcase.Headline" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/sora_bold</item>
+        <item name="android:fontFamily">@font/sora_bold</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:letterSpacing">-0.01</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+
+    <style name="TextAppearance.Showcase.Title" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/sora_semibold</item>
+        <item name="android:fontFamily">@font/sora_semibold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+
+    <style name="TextAppearance.Showcase.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/sora_regular</item>
+        <item name="android:fontFamily">@font/sora_regular</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:lineSpacingMultiplier">1.25</item>
+        <item name="android:textColor">@color/slate</item>
+    </style>
+
+    <style name="TextAppearance.Showcase.Readout" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/sora_semibold</item>
+        <item name="android:fontFamily">@font/sora_semibold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/cobalt</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="TextAppearance.Showcase.Tag" parent="TextAppearance.Material3.LabelSmall">
+        <item name="fontFamily">@font/sora_semibold</item>
+        <item name="android:fontFamily">@font/sora_semibold</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/cobalt</item>
+    </style>
+
+    <style name="TextAppearance.Showcase.Control" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/sora_semibold</item>
+        <item name="android:fontFamily">@font/sora_semibold</item>
+    </style>
+
+    <style name="Showcase.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="checkedIconVisible">false</item>
+        <item name="android:textAppearance">@style/TextAppearance.Showcase.Control</item>
+    </style>
+
+    <style name="Showcase.Card" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">@color/surface</item>
+        <item name="cardCornerRadius">24dp</item>
+        <item name="cardElevation">10dp</item>
+        <item name="contentPadding">20dp</item>
+        <item name="android:outlineAmbientShadowColor">@color/card_shadow</item>
+        <item name="android:outlineSpotShadowColor">@color/card_shadow</item>
+    </style>
+
+    <style name="Showcase.IconTile" parent="">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:background">@drawable/bg_icon_tile</item>
+        <item name="android:padding">11dp</item>
+        <item name="tint">@color/white</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <style name="Showcase.Tag" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_tag</item>
+        <item name="android:paddingHorizontal">10dp</item>
+        <item name="android:paddingVertical">4dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Showcase.Tag</item>
+    </style>
+    <style name="TextAppearance.Showcase.HeroTitle" parent="TextAppearance.Showcase.Headline">
+        <item name="android:textColor">@color/on_hero</item>
+        <item name="android:textSize">28sp</item>
+    </style>
+
+    <style name="TextAppearance.Showcase.HeroBody" parent="TextAppearance.Showcase.Body">
+        <item name="android:textColor">@color/on_hero_soft</item>
+    </style>
+
+    <style name="Showcase.HeroDial" parent="Showcase.CircularSlider">
+        <item name="vrs_trackColor">@color/hero_track</item>
+        <item name="vrs_gradientPreset">sunset</item>
+        <item name="vrs_thumbStrokeColor">@color/white</item>
+        <item name="vrs_thumbStrokeWidth">0dp</item>
+        <item name="vrs_thumbWidth">34dp</item>
+        <item name="vrs_thumbIconSize">18dp</item>
+        <item name="vrs_thumbIconTint">@color/hero_middle</item>
+        <item name="vrs_trackHeight">16dp</item>
+        <item name="vrs_centerTextColor">@color/on_hero</item>
+        <item name="vrs_centerCaptionColor">@color/on_hero_soft</item>
+        <item name="vrs_centerTextSize">30sp</item>
+        <item name="vrs_haloColor">@color/hero_track</item>
+    </style>
+</resources>
