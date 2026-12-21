@@ -31,6 +31,8 @@
 <a name="download"></a>
 <img src="docs/readme/header-download.svg" width="100%" alt="Download" />
 
+> **Latest: 1.0.1.** Fixes listener updates made from inside a callback, auto move restarts, and face crop with hardware bitmaps. See the [changelog](CHANGELOG.md).
+
 **Step 1.** Add JitPack to `settings.gradle.kts`
 
 ```kotlin
@@ -47,8 +49,8 @@ dependencyResolutionManagement {
 
 ```kotlin
 dependencies {
-    implementation("com.github.vivekkumar9798.VRRangeSlider:vrrangeslider-views:1.0.0")
-    implementation("com.github.vivekkumar9798.VRRangeSlider:vrrangeslider-compose:1.0.0")
+    implementation("com.github.vivekkumar9798.VRRangeSlider:vrrangeslider-views:1.0.1")
+    implementation("com.github.vivekkumar9798.VRRangeSlider:vrrangeslider-compose:1.0.1")
 }
 ```
 
@@ -63,8 +65,8 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.vivekkumar9798.VRRangeSlider:vrrangeslider-views:1.0.0'
-    implementation 'com.github.vivekkumar9798.VRRangeSlider:vrrangeslider-compose:1.0.0'
+    implementation 'com.github.vivekkumar9798.VRRangeSlider:vrrangeslider-views:1.0.1'
+    implementation 'com.github.vivekkumar9798.VRRangeSlider:vrrangeslider-compose:1.0.1'
 }
 ```
 </details>
@@ -74,7 +76,7 @@ dependencies {
 
 ```toml
 [versions]
-vrrangeslider = "1.0.0"
+vrrangeslider = "1.0.1"
 
 [libraries]
 vrrangeslider-views = { module = "com.github.vivekkumar9798.VRRangeSlider:vrrangeslider-views", version.ref = "vrrangeslider" }
