@@ -925,7 +925,10 @@ class VRRangeSlider(
         if (next == values) return
         values = next
         accessibilityHelper.onValuesChanged()
-        valueListeners.toList().forEach { it.onValuesChanged(this, next, fromUser) }
+        for (listener in valueListeners.toList()) {
+            if (values !== next) break
+            listener.onValuesChanged(this, next, fromUser)
+        }
     }
 
     private fun animateVisualTo(target: List<Float>) {

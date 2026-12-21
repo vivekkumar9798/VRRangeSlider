@@ -730,7 +730,10 @@ class VRCircularRangeSlider(
         if (next == values) return
         values = next
         accessibilityHelper.onValuesChanged()
-        valueListeners.toList().forEach { it.onValuesChanged(this, next, fromUser) }
+        for (listener in valueListeners.toList()) {
+            if (values !== next) break
+            listener.onValuesChanged(this, next, fromUser)
+        }
         invalidate()
     }
 

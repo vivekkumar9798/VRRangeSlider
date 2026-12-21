@@ -38,6 +38,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -48,6 +49,10 @@ class XmlDemoActivity : AppCompatActivity() {
     private val pickedPhotos = arrayOfNulls<Uri>(2)
 
     private val originalPhotos = arrayOfNulls<Bitmap>(2)
+
+    private val loadJobs = arrayOfNulls<Job>(2)
+
+    private val cropJobs = arrayOfNulls<Job>(2)
 
     private var pickingThumb = 0
 
@@ -167,6 +172,7 @@ class XmlDemoActivity : AppCompatActivity() {
         buttonEndPhoto.setOnClickListener { launchPicker(1) }
         chipsCrop.setOnCheckedStateChangeListener { _, _ -> originalPhotos.indices.forEach(::showPhoto) }
         buttonResetPhotos.setOnClickListener {
+            (loadJobs + cropJobs).forEach { it?.cancel() }
             pickedPhotos.fill(null)
             originalPhotos.fill(null)
             sliderPhoto.setDefaultPhotos()
@@ -180,7 +186,8 @@ class XmlDemoActivity : AppCompatActivity() {
     }
 
     private fun applyPhoto(thumb: Int, uri: Uri) {
-        lifecycleScope.launch {
+        loadJobs[thumb]?.cancel()
+        loadJobs[thumb] = lifecycleScope.launch {
             val bitmap = ThumbPhotoLoader.load(this@XmlDemoActivity, uri)
             if (bitmap == null) {
                 Toast.makeText(this@XmlDemoActivity, R.string.photo_failed, Toast.LENGTH_SHORT).show()
@@ -195,7 +202,8 @@ class XmlDemoActivity : AppCompatActivity() {
     private fun showPhoto(thumb: Int) {
         val original = originalPhotos[thumb] ?: return
         val faceOnly = binding.chipsCrop.checkedChipId == R.id.chipCropFace
-        lifecycleScope.launch {
+        cropJobs[thumb]?.cancel()
+        cropJobs[thumb] = lifecycleScope.launch {
             val shown = if (faceOnly) withContext(Dispatchers.Default) { ThumbImageCropper.cropToFace(original) } else original
             binding.sliderPhoto.replacePhoto(thumb, shown)
             binding.dialPhoto.replacePhoto(thumb, shown)

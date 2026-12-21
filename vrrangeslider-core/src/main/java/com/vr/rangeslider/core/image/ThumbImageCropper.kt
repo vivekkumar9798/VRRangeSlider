@@ -7,6 +7,7 @@ import android.graphics.PointF
 import android.graphics.Rect
 import android.graphics.RectF
 import android.media.FaceDetector
+import android.os.Build
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -22,7 +23,8 @@ object ThumbImageCropper {
     private const val FACE_WIDTH_IN_EYES = 2.2f
     private const val CHIN_SHIFT_IN_EYES = 0.35f
 
-    fun findFace(bitmap: Bitmap): RectF? {
+    fun findFace(image: Bitmap): RectF? {
+        val bitmap = image.software()
         val scale = min(1f, MAX_DETECT_SIZE.toFloat() / max(bitmap.width, bitmap.height))
         val width = ((bitmap.width * scale).roundToInt() / 2 * 2).coerceAtLeast(2)
         val height = (bitmap.height * scale).roundToInt().coerceAtLeast(1)
@@ -48,9 +50,10 @@ object ThumbImageCropper {
         padding: Float = DEFAULT_FACE_PADDING,
         outputSize: Int = DEFAULT_OUTPUT_SIZE,
     ): Bitmap {
-        val face = findFace(bitmap) ?: return cropSquare(bitmap, outputSize = outputSize)
+        val source = bitmap.software()
+        val face = findFace(source) ?: return cropSquare(source, outputSize = outputSize)
         val side = face.width() * (1f + padding.coerceAtLeast(0f))
-        return cropRegion(bitmap, face.centerX(), face.centerY(), side, outputSize)
+        return cropRegion(source, face.centerX(), face.centerY(), side, outputSize)
     }
 
     fun cropSquare(
@@ -64,7 +67,8 @@ object ThumbImageCropper {
         return cropRegion(bitmap, focusX.coerceIn(0f, 1f) * bitmap.width, focusY.coerceIn(0f, 1f) * bitmap.height, side, outputSize)
     }
 
-    fun cropRegion(bitmap: Bitmap, centerX: Float, centerY: Float, side: Float, outputSize: Int = DEFAULT_OUTPUT_SIZE): Bitmap {
+    fun cropRegion(image: Bitmap, centerX: Float, centerY: Float, side: Float, outputSize: Int = DEFAULT_OUTPUT_SIZE): Bitmap {
+        val bitmap = image.software()
         val size = side.coerceIn(1f, min(bitmap.width, bitmap.height).toFloat())
         val left = (centerX - size / 2f).coerceIn(0f, bitmap.width - size)
         val top = (centerY - size / 2f).coerceIn(0f, bitmap.height - size)
@@ -73,4 +77,7 @@ object ThumbImageCropper {
         Canvas(output).drawBitmap(bitmap, source, Rect(0, 0, outputSize, outputSize), Paint(Paint.FILTER_BITMAP_FLAG))
         return output
     }
+
+    private fun Bitmap.software(): Bitmap =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && config == Bitmap.Config.HARDWARE) copy(Bitmap.Config.ARGB_8888, false) else this
 }

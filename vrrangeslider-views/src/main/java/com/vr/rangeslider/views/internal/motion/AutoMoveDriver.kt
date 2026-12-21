@@ -13,14 +13,14 @@ internal class AutoMoveDriver(
 
     fun start(move: AutoMove) {
         cancel()
-        onFrame(move.valuesAt(0))
-        animator = TimeAnimator().apply {
-            setTimeListener { _, total, _ ->
-                onFrame(move.valuesAt(total))
-                if (move.isFinished(total)) finish(completed = true)
-            }
-            start()
+        val next = TimeAnimator()
+        animator = next
+        next.setTimeListener { _, total, _ ->
+            onFrame(move.valuesAt(total))
+            if (animator === next && move.isFinished(total)) finish(completed = true)
         }
+        onFrame(move.valuesAt(0))
+        if (animator === next) next.start()
     }
 
     fun cancel() {
