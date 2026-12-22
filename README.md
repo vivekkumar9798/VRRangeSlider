@@ -1110,7 +1110,7 @@ AutoMoveEffect(
 )
 ```
 
-Touching the slider stops auto move. Repeat modes: `Once`, `Restart`, `Reverse`.
+Touching the slider stops auto move. Repeat modes: `Once`, `Restart`, `Reverse`. On a slider with a non-linear scale, pass `valueRange` and `scale` to `AutoMoveEffect` so the thumb glides at an even speed along the track.
 
 ### 🌈 Gradients
 
@@ -1149,6 +1149,68 @@ app:vrs_activeTrackImage="@drawable/stripes"
 app:vrs_activeTrackImageMode="tile"
 ```
 
+### 📊 Histogram above the track
+
+Show how your data is spread, like the number of stays in each price band. Pass one height per bar; bars split the track into equal widths and the ones inside the selection light up.
+
+```xml
+app:vrs_histogram="@array/price_histogram"
+app:vrs_histogramHeight="56dp"
+app:vrs_histogramColor="#297B3FF2"
+app:vrs_histogramActiveColor="#BF7B3FF2"
+```
+
+```kotlin
+slider.histogram = listOf(2f, 5f, 9f, 14f, 9f, 4f)
+
+VRRangeSlider(
+    value = price,
+    onValueChange = { price = it },
+    style = VRSliderDefaults.style(histogram = VRSliderDefaults.histogram(values = counts)),
+)
+```
+
+The value bubble floats over the bars, so no empty band is left above them. Set `vrs_tooltipOverHistogram="false"` or `histogram(tooltipOverlap = false)` to place it above the bars instead. On vertical sliders the bars grow beside the track.
+
+### ↔️ Drag the whole range
+
+Drag between the thumbs to move the range and keep its width. Tapping still moves the nearest thumb, and narrow ranges can be grabbed between the visible thumbs. Shift + arrow keys move the whole range, and TalkBack offers "Move range forward" and "Move range back" actions.
+
+```xml
+app:vrs_rangeDraggable="true"
+```
+
+```kotlin
+VRRangeSlider(value = dates, onValueChange = { dates = it }, rangeDraggable = true)
+```
+
+### 📏 Maximum separation
+
+Limit how wide a range can be, for example a booking of at most 14 nights. Works with `block` and `push`, with steps, and with several ranges.
+
+```xml
+app:vrs_maxSeparation="14"
+```
+
+```kotlin
+VRRangeSlider(value = stay, onValueChange = { stay = it }, valueRange = 1f..60f, stepSize = 1f, maxSeparation = 14f)
+```
+
+### 📈 Logarithmic and custom scales
+
+Give small values more room, so 1 MB and 10 GB are both easy to pick. Values, steps and formatting stay the same; only the position on the track changes.
+
+```xml
+app:vrs_valueScale="logarithmic"
+```
+
+```kotlin
+VRSlider(value = size, onValueChange = { size = it }, valueRange = 1f..10_240f, scale = SliderScale.Logarithmic)
+slider.valueScale = SliderScale.Power(2f)
+```
+
+Implement `SliderScale` for your own mapping.
+
 ### 🔗 DataBinding
 
 ```xml
@@ -1160,7 +1222,7 @@ app:vrs_activeTrackImageMode="tile"
 ```
 
 Binding attributes: `vrs_value`, `vrs_values`, `vrs_startValue`, `vrs_endValue` (all two-way),
-`vrs_valueFormatter`, `vrs_rangeColorProvider`, `vrs_sliderMode`, `vrs_tooltipVisibility`,
+`vrs_valueFormatter`, `vrs_rangeColorProvider`, `vrs_sliderMode`, `vrs_tooltipVisibility`, `vrs_maxSeparation`, `vrs_histogramValues`,
 `vrs_onTrackingStart`, `vrs_onTrackingStop`.
 
 ### 👂 Listeners
@@ -1200,6 +1262,9 @@ slider.valueFormatter = ValueFormatter.timeOfDay(is24Hour = false)
 | `vrs_discreteValues` | float array | Only these values can be selected |
 | `vrs_anchorValue` | float | Center point for centered mode |
 | `vrs_minSeparation` | float | Minimum distance between thumbs |
+| `vrs_maxSeparation` | float | Maximum width of each range, 0 for no limit |
+| `vrs_rangeDraggable` | boolean | Drag between thumbs to move the whole range |
+| `vrs_valueScale` | `linear` `logarithmic` | How values are spread along the track |
 | `vrs_thumbCollision` | `block` `push` | What happens when thumbs meet |
 | `vrs_snapMode` | `immediate` `onRelease` | When values snap to steps |
 | `vrs_orientation` | `horizontal` `vertical` | Direction |
@@ -1225,6 +1290,11 @@ slider.valueFormatter = ValueFormatter.timeOfDay(is24Hour = false)
 | `vrs_highlightActiveRange` | boolean | Thicken the range while dragging |
 | `vrs_activeTrackImage` | drawable | Image inside the range |
 | `vrs_activeTrackImageMode` | `stretch` `fill` `tile` | How the image is drawn |
+| `vrs_histogram` | float array | One bar height per band above the track |
+| `vrs_histogramHeight` / `vrs_histogramMargin` | dimension | Bar area height and gap above the thumbs |
+| `vrs_histogramBarSpacing` / `vrs_histogramCornerRadius` | dimension | Gap between bars, bar corners |
+| `vrs_histogramColor` / `vrs_histogramActiveColor` | color | Bars outside and inside the selection |
+| `vrs_tooltipOverHistogram` | boolean | Bubble floats over the bars (default `true`) |
 </details>
 
 <details>
@@ -1293,7 +1363,9 @@ slider.valueFormatter = ValueFormatter.timeOfDay(is24Hour = false)
 | `VRCircularSlider` / `VRCircularRangeSlider` | Dials and gauges, with an optional `centerContent` slot |
 | `AutoMoveEffect` | Moves values over time |
 
-Styling goes through `VRSliderDefaults`: `style()`, `track()`, `thumb()`, `tooltip()`, `ticks()` and `circular()`.
+Styling goes through `VRSliderDefaults`: `style()`, `track()`, `thumb()`, `tooltip()`, `ticks()`, `histogram()` and `circular()`.
+
+`VRSlider`, `VRRangeSlider` and `VRMultiRangeSlider` take `scale`; the range sliders also take `maxSeparation` and `rangeDraggable`.
 
 ```kotlin
 VRDualSlider(

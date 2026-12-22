@@ -7,4 +7,6 @@
     <string name="vrs_second_thumb_description">Second value</string>
     <string name="vrs_multi_start_thumb_description">Range %1$d start</string>
     <string name="vrs_multi_end_thumb_description">Range %1$d end</string>
+    <string name="vrs_move_range_forward">Move range forward</string>
+    <string name="vrs_move_range_backward">Move range back</string>
 </resources>

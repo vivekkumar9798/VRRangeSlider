@@ -114,6 +114,15 @@
         <item>@color/marigold</item>
     </array>
     <string name="type_dual">Dual</string>
+    <string name="type_histogram">Histogram, drag range</string>
+    <string name="type_max_gap">Max separation</string>
+    <string name="type_log">Logarithmic scale</string>
+    <string name="title_price_filter">Nightly price</string>
+    <string name="desc_price_filter">Bars show how many stays fall in each price band. Drag between the thumbs to move the whole range.</string>
+    <string name="title_stay">Stay length</string>
+    <string name="desc_stay">Book up to 14 nights at once. Drag the range to shift your dates.</string>
+    <string name="title_file_size">File size</string>
+    <string name="desc_file_size">Small sizes get more room, so 1 MB and 10 GB are both easy to pick.</string>
     <string name="type_auto">Auto move</string>
     <string name="type_gradient">Gradients</string>
     <string name="title_dual">Your price and the market</string>

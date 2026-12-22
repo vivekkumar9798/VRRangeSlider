@@ -30,6 +30,7 @@ import androidx.compose.ui.text.drawText
 import com.vr.rangeslider.compose.internal.layout.HIGHLIGHT_SCALE
 import com.vr.rangeslider.compose.internal.layout.widestTickLabel
 import com.vr.rangeslider.compose.style.VRSliderStyle
+import com.vr.rangeslider.core.layout.Histogram
 import com.vr.rangeslider.core.layout.SliderGeometry
 import com.vr.rangeslider.core.model.GradientSpan
 import com.vr.rangeslider.core.model.SliderMode
@@ -58,6 +59,7 @@ internal fun DrawScope.drawSlider(
 ) {
     val alpha = if (enabled) 1f else DISABLED_ALPHA
     val scene = Scene(geometry, spec, values, visual, style, enabled, alpha, press, tooltip, rangeColors, textMeasurer)
+    drawHistogram(scene)
     drawInactiveTrack(scene)
     spec.activeSegments(visual).forEachIndexed { index, segment -> drawSegment(scene, index, segment) }
     drawTicks(scene)
@@ -91,6 +93,35 @@ private class Scene(
         } else {
             max(press.getOrElse(rangeIndex * 2) { 0f }, press.getOrElse(rangeIndex * 2 + 1) { 0f })
         }
+}
+
+private fun DrawScope.drawHistogram(scene: Scene) {
+    val histogram = scene.style.histogram ?: return
+    val data = histogram.values
+    if (data.isEmpty()) return
+    val g = scene.g
+    val count = data.size
+    val max = data.maxOf { it }
+    val spacing = histogram.barSpacing.toPx()
+    val radius = histogram.cornerRadius.toPx()
+    for (index in 0 until count) {
+        val level = Histogram.level(data, index, max)
+        if (level <= 0f) continue
+        val a = g.xAt(Histogram.barStart(index, count))
+        val b = g.xAt(Histogram.barEnd(index, count))
+        val left = min(a, b) + spacing / 2f
+        val width = max(a, b) - spacing / 2f - left
+        if (width <= 0f) continue
+        val height = g.histogramHeight * level
+        val selected = Histogram.isSelected(scene.spec, scene.visual, index, count)
+        drawRoundRect(
+            color = if (selected) histogram.activeColor else histogram.color,
+            topLeft = Offset(left, g.histogramBottom - height),
+            size = Size(width, height),
+            cornerRadius = CornerRadius(min(radius, width / 2f)),
+            alpha = scene.alpha,
+        )
+    }
 }
 
 private fun DrawScope.drawInactiveTrack(scene: Scene) {

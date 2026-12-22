@@ -159,7 +159,29 @@ object VRSliderDefaults {
         hapticFeedback: Boolean = true,
         animation: SliderAnimation = SliderAnimation.Smooth,
         animationDurationMillis: Int? = null,
-    ) = VRSliderStyle(track, thumb, tooltip, ticks, valueFormatter, hapticFeedback, animation, animationDurationMillis)
+        histogram: VRHistogramStyle? = null,
+    ) = VRSliderStyle(track, thumb, tooltip, ticks, valueFormatter, hapticFeedback, animation, animationDurationMillis, histogram)
+
+    fun histogram(
+        values: List<Float>,
+        primary: Color = Primary,
+        height: Dp = 48.dp,
+        margin: Dp = 6.dp,
+        barSpacing: Dp = 2.dp,
+        cornerRadius: Dp = 2.dp,
+        color: Color = primary.copy(alpha = 0.18f),
+        activeColor: Color = primary.copy(alpha = 0.7f),
+        tooltipOverlap: Boolean = true,
+    ) = VRHistogramStyle(
+        values = values,
+        height = height,
+        margin = margin,
+        barSpacing = barSpacing,
+        cornerRadius = cornerRadius,
+        color = color,
+        activeColor = activeColor,
+        tooltipOverlap = tooltipOverlap,
+    )
 
     fun circular(
         primary: Color = Primary,

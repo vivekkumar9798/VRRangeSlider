@@ -1,6 +1,7 @@
 package com.vr.rangeslider.core.motion
 
 import com.vr.rangeslider.core.animation.SliderAnimation
+import com.vr.rangeslider.core.model.SliderSpec
 import kotlin.time.Duration
 
 class AutoMove(
@@ -9,6 +10,8 @@ class AutoMove(
     val duration: Duration,
     val repeat: AutoMoveRepeat = AutoMoveRepeat.Once,
     val animation: SliderAnimation = SliderAnimation.Linear,
+    /** When set, values move at an even speed along the track on this spec's scale. */
+    val spec: SliderSpec? = null,
 ) {
 
     init {
@@ -33,6 +36,11 @@ class AutoMove(
 
     fun valuesAt(elapsedMillis: Long): List<Float> {
         val eased = animation.transform(progressAt(elapsedMillis))
-        return from.indices.map { from[it] + (to[it] - from[it]) * eased }
+        val path = spec
+        return if (path == null) {
+            from.indices.map { from[it] + (to[it] - from[it]) * eased }
+        } else {
+            from.indices.map { path.lerp(from[it], to[it], eased) }
+        }
     }
 }

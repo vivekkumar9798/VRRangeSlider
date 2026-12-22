@@ -2,4 +2,6 @@
 <resources>
     <item name="vrs_binding_range_listener" type="id" />
     <item name="vrs_binding_touch_listener" type="id" />
+    <item name="vrs_action_move_range_forward" type="id" />
+    <item name="vrs_action_move_range_backward" type="id" />
 </resources>

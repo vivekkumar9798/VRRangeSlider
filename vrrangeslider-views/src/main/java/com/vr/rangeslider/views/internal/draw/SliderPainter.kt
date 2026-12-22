@@ -14,6 +14,7 @@ import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.os.Build
 import com.vr.rangeslider.core.color.SmoothGradientCache
+import com.vr.rangeslider.core.layout.Histogram
 import com.vr.rangeslider.core.layout.SliderGeometry
 import com.vr.rangeslider.core.layout.SliderMetrics
 import com.vr.rangeslider.core.model.GradientSpan
@@ -68,6 +69,9 @@ internal class SliderPainter(private val slider: VRRangeSlider) {
             tickLabelHeight = labelHeight,
             tickLabelMargin = tickLabelMargin,
             tickLabelPosition = tickLabelPosition,
+            histogramHeight = if (histogram.isNotEmpty()) histogramHeight else 0f,
+            histogramMargin = histogramMargin,
+            tooltipOverHistogram = isTooltipOverHistogram,
         )
     }
 
@@ -105,12 +109,35 @@ internal class SliderPainter(private val slider: VRRangeSlider) {
     fun draw(canvas: Canvas, g: SliderGeometry) = with(slider) {
         text.typeface = typeface
         val alpha = if (isEnabled) 1f else DISABLED_ALPHA
+        drawHistogram(canvas, g, alpha)
         drawInactiveTrack(canvas, g, alpha)
         val segments = spec.activeSegments(visual)
         segments.forEachIndexed { index, segment -> drawSegment(canvas, g, index, segment, alpha) }
         drawTicks(canvas, g, alpha)
         for (thumb in thumbIndices) drawThumb(canvas, thumb, g, alpha)
         drawTooltips(canvas, g, alpha)
+    }
+
+    private fun VRRangeSlider.drawHistogram(canvas: Canvas, g: SliderGeometry, alpha: Float) {
+        val data = histogram
+        if (data.isEmpty()) return
+        val count = data.size
+        val max = data.max()
+        fill.shader = null
+        for (index in 0 until count) {
+            val level = Histogram.level(data, index, max)
+            if (level <= 0f) continue
+            val a = g.xAt(Histogram.barStart(index, count))
+            val b = g.xAt(Histogram.barEnd(index, count))
+            val left = min(a, b) + histogramBarSpacing / 2f
+            val right = max(a, b) - histogramBarSpacing / 2f
+            if (right <= left) continue
+            val selected = Histogram.isSelected(spec, visual, index, count)
+            fill.color = fade(if (selected) histogramActiveColor else histogramColor, alpha)
+            rect.set(left, g.histogramBottom - g.histogramHeight * level, right, g.histogramBottom)
+            val radius = min(histogramCornerRadius, (right - left) / 2f)
+            canvas.drawRoundRect(rect, radius, radius, fill)
+        }
     }
 
     private fun VRRangeSlider.drawInactiveTrack(canvas: Canvas, g: SliderGeometry, alpha: Float) {

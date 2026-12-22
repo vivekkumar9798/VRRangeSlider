@@ -15,6 +15,9 @@ data class SliderSpec(
     val collision: ThumbCollision = ThumbCollision.Block,
     val snapMode: SnapMode = SnapMode.Immediate,
     val anchorValue: Float? = null,
+    val maxSeparation: Float = 0f,
+    val scale: SliderScale = SliderScale.Linear,
+    val rangeDraggable: Boolean = false,
 ) {
 
     init {
@@ -25,6 +28,10 @@ data class SliderSpec(
         require(minSeparation >= 0f) { "minSeparation must not be negative, was $minSeparation" }
         require(minSeparation * (thumbCount - 1) <= valueTo - valueFrom) {
             "minSeparation leaves no room for $thumbCount thumbs"
+        }
+        require(maxSeparation >= 0f) { "maxSeparation must not be negative, was $maxSeparation" }
+        require(maxSeparation == 0f || maxSeparation >= minSeparation) {
+            "maxSeparation ($maxSeparation) must be at least minSeparation ($minSeparation)"
         }
     }
 
@@ -48,9 +55,20 @@ data class SliderSpec(
 
     val isDiscrete: Boolean get() = sortedDiscrete.isNotEmpty() || stepSize > 0f
 
-    fun fractionOf(value: Float): Float = ((value - valueFrom) / span).coerceIn(0f, 1f)
+    /** True when range thumbs are limited by [maxSeparation]. */
+    val hasMaxSeparation: Boolean get() = maxSeparation > 0f && mode == SliderMode.Range
 
-    fun valueAt(fraction: Float): Float = valueFrom + fraction.coerceIn(0f, 1f) * span
+    fun fractionOf(value: Float): Float {
+        val clamped = value.coerceIn(valueFrom, valueTo)
+        return scale.toFraction(clamped, valueFrom, valueTo).let { if (it.isNaN()) 0f else it.coerceIn(0f, 1f) }
+    }
+
+    fun valueAt(fraction: Float): Float {
+        val f = fraction.coerceIn(0f, 1f)
+        if (f <= 0f) return valueFrom
+        if (f >= 1f) return valueTo
+        return scale.toValue(f, valueFrom, valueTo).let { if (it.isNaN()) valueFrom else it.coerceIn(valueFrom, valueTo) }
+    }
 
     fun snap(value: Float): Float {
         val clamped = value.coerceIn(valueFrom, valueTo)
@@ -79,6 +97,11 @@ data class SliderSpec(
         for (i in count - 2 downTo 0) {
             if (result[i + 1] - result[i] < gap) result[i] = snapDown(result[i + 1] - gap)
         }
+        if (hasMaxSeparation) {
+            for (i in 0 until count - 1 step 2) {
+                if (result[i + 1] - result[i] > maxSeparation + EPSILON) result[i + 1] = snapDown(result[i] + maxSeparation)
+            }
+        }
         return result
     }
 
@@ -89,16 +112,30 @@ data class SliderSpec(
         val fitted = if (snap) snap(target) else target.coerceIn(valueFrom, valueTo)
         if (isIndependent) return next.also { it[index] = fitted }
         if (collision == ThumbCollision.Block || count == 1) {
-            val low = if (index > 0) values[index - 1] + gap else valueFrom
-            val high = if (index < count - 1) values[index + 1] - gap else valueTo
+            var low = if (index > 0) values[index - 1] + gap else valueFrom
+            var high = if (index < count - 1) values[index + 1] - gap else valueTo
+            if (hasMaxSeparation) {
+                if (index % 2 == 0) {
+                    low = maxOf(low, values[index + 1] - maxSeparation)
+                } else {
+                    high = minOf(high, values[index - 1] + maxSeparation)
+                }
+            }
             var moved = fitted
             if (moved < low) moved = if (snap) snapUp(low) else low
             if (moved > high) moved = if (snap) snapDown(high) else high
             next[index] = if (moved < low - EPSILON || moved > high + EPSILON) values[index] else moved
             return next
         }
-        val low = valueFrom + index * gap
-        val high = valueTo - (count - 1 - index) * gap
+        var low = valueFrom + index * gap
+        var high = valueTo - (count - 1 - index) * gap
+        if (hasMaxSeparation) {
+            if (index % 2 == 0) {
+                low = maxOf(low, values[index + 1] - maxSeparation)
+            } else {
+                high = minOf(high, values[index - 1] + maxSeparation)
+            }
+        }
         var moved = fitted
         if (moved < low) moved = if (snap) snapUp(low) else low
         if (moved > high) moved = if (snap) snapDown(high) else high
@@ -122,8 +159,61 @@ data class SliderSpec(
             }
             return next ?: value
         }
-        val increment = if (stepSize > 0f) stepSize else span * continuousIncrementFraction
-        return snap(value + sign * increment)
+        if (stepSize > 0f) return snap(value + sign * stepSize)
+        if (scale == SliderScale.Linear) return snap(value + sign * span * continuousIncrementFraction)
+        return snap(valueAt(fractionOf(value) + sign * continuousIncrementFraction))
+    }
+
+    /**
+     * The value [t] of the way from [from] to [to], measured along the track. On a linear scale this is
+     * plain interpolation; on other scales the thumb moves at an even speed on screen.
+     */
+    fun lerp(from: Float, to: Float, t: Float): Float {
+        if (scale == SliderScale.Linear) return from + (to - from) * t
+        val a = fractionOf(from)
+        return valueAt(a + (fractionOf(to) - a) * t)
+    }
+
+    /** Moves the whole range [rangeIndex] one step in [direction], keeping its width. */
+    fun stepRange(values: List<Float>, rangeIndex: Int, direction: Int): List<Float> {
+        val first = rangeIndex * 2
+        if (mode != SliderMode.Range || first + 1 > values.lastIndex) return values
+        val target = stepFrom(values[first], direction)
+        if (target == values[first]) return values
+        return moveRange(values, rangeIndex, target)
+    }
+
+    /**
+     * Moves the whole range [rangeIndex] so it starts at [targetStart], keeping its width. The range stops
+     * at the track ends and at its neighbours, respecting [minSeparation].
+     */
+    fun moveRange(values: List<Float>, rangeIndex: Int, targetStart: Float, snap: Boolean = true): List<Float> {
+        if (mode != SliderMode.Range) return values
+        val first = rangeIndex * 2
+        val last = first + 1
+        if (first < 0 || last > values.lastIndex) return values
+        val width = values[last] - values[first]
+        val low = if (first > 0) values[first - 1] + minSeparation else valueFrom
+        val high = if (last < values.lastIndex) values[last + 1] - minSeparation else valueTo
+        if (high - low < width - EPSILON) return values
+        var start = targetStart.coerceIn(low, high - width)
+        var end = start + width
+        if (snap && isDiscrete) {
+            start = snap(start)
+            if (start < low - EPSILON) start = snapUp(low)
+            end = snap(start + width)
+            if (end > high + EPSILON) {
+                end = snapDown(high)
+                start = snap(end - width)
+            }
+            val gap = end - start
+            val tooWide = hasMaxSeparation && gap > maxSeparation + EPSILON
+            if (start < low - EPSILON || end > high + EPSILON || gap < minSeparation - EPSILON || tooWide) return values
+        }
+        return values.toMutableList().also {
+            it[first] = start
+            it[last] = end
+        }
     }
 
     fun tickValues(maxTicks: Int = DEFAULT_MAX_TICKS): List<Float> {

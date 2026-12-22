@@ -63,6 +63,28 @@ object SliderReadouts {
 
     val feePercent: ValueFormatter = ValueFormatter.decimal("0").withSuffix("%")
 
+    fun stay(start: Float, end: Float): String {
+        val nights = (end - start).roundToInt()
+        return "Day ${start.roundToInt()} to ${end.roundToInt()}, $nights night${if (nights == 1) "" else "s"}"
+    }
+
+    val fileSize: ValueFormatter = ValueFormatter { mb ->
+        when {
+            mb >= 1024f -> "%.1f GB".format(mb / 1024f)
+            mb >= 10f -> "${mb.roundToInt()} MB"
+            else -> "%.1f MB".format(mb)
+        }
+    }
+
+    /** Stays per price band, a skewed bell shape that ends in a long tail. */
+    val priceHistogram: List<Float> = List(36) { i ->
+        val x = i / 35f
+        val bell = kotlin.math.exp(-((x - 0.3f) * (x - 0.3f)) / 0.03f)
+        val tail = 0.25f * kotlin.math.exp(-x * 2.5f)
+        val wobble = 0.08f * kotlin.math.sin(i * 1.7f)
+        (bell + tail + wobble).coerceAtLeast(0.04f)
+    }
+
     fun plain(start: Float, end: Float) = "${start.roundToInt()} to ${end.roundToInt()}"
 
     fun duration(start: Float, end: Float): String {

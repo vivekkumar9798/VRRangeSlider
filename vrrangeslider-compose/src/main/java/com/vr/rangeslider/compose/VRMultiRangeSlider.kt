@@ -8,6 +8,7 @@ import com.vr.rangeslider.compose.style.VRSliderDefaults
 import com.vr.rangeslider.compose.style.VRSliderStyle
 import com.vr.rangeslider.core.model.SliderMode
 import com.vr.rangeslider.core.model.SliderOrientation
+import com.vr.rangeslider.core.model.SliderScale
 import com.vr.rangeslider.core.model.SliderSpec
 import com.vr.rangeslider.core.model.SnapMode
 import com.vr.rangeslider.core.model.ThumbCollision
@@ -23,6 +24,9 @@ fun VRMultiRangeSlider(
     minSeparation: Float = 0f,
     collision: ThumbCollision = ThumbCollision.Block,
     snapMode: SnapMode = SnapMode.Immediate,
+    maxSeparation: Float = 0f,
+    rangeDraggable: Boolean = false,
+    scale: SliderScale = SliderScale.Linear,
     enabled: Boolean = true,
     orientation: SliderOrientation = SliderOrientation.Horizontal,
     style: VRSliderStyle = VRSliderDefaults.style(),
@@ -33,7 +37,7 @@ fun VRMultiRangeSlider(
 ) {
     require(ranges.isNotEmpty()) { "VRMultiRangeSlider needs at least one range" }
     val rangeCount = ranges.size
-    val spec = remember(valueRange, stepSize, discreteValues, minSeparation, collision, snapMode, rangeCount) {
+    val spec = remember(valueRange, stepSize, discreteValues, minSeparation, collision, snapMode, rangeCount, maxSeparation, rangeDraggable, scale) {
         SliderSpec(
             valueFrom = valueRange.start,
             valueTo = valueRange.endInclusive,
@@ -44,6 +48,9 @@ fun VRMultiRangeSlider(
             minSeparation = minSeparation,
             collision = collision,
             snapMode = snapMode,
+            maxSeparation = maxSeparation,
+            scale = scale,
+            rangeDraggable = rangeDraggable,
         )
     }
     SliderContent(

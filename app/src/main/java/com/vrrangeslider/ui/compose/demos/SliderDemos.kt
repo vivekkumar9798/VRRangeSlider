@@ -77,6 +77,7 @@ import com.vr.rangeslider.core.model.CircularDirection
 import com.vr.rangeslider.core.model.GradientSpan
 import com.vr.rangeslider.core.model.RangeColorProvider
 import com.vr.rangeslider.core.model.SliderOrientation
+import com.vr.rangeslider.core.model.SliderScale
 import com.vr.rangeslider.core.model.SliderSpec
 import com.vr.rangeslider.core.model.SnapMode
 import com.vr.rangeslider.core.model.ThumbCollision
@@ -114,6 +115,9 @@ object SliderDemos {
         { DialsDemo() },
         { PhotoDemo() },
         { DualDemo() },
+        { PriceFilterDemo() },
+        { StayDemo() },
+        { FileSizeDemo() },
         { AutoMoveDemo() },
         { GradientsDemo() },
         { FloorsDemo() },
@@ -146,6 +150,7 @@ private fun showcaseStyle(
         ticks = builder.ticks ?: VRSliderDefaults.ticks(primary, labelTextStyle = tickText, activeLabelColor = primary),
         valueFormatter = builder.formatter,
         animation = builder.animation,
+        histogram = builder.histogram,
     )
 }
 
@@ -161,6 +166,7 @@ private class StyleBuilder(
     var ticks: VRTickStyle? = null
     var formatter: ValueFormatter = ValueFormatter.Default
     var animation: SliderAnimation = SliderAnimation.Smooth
+    var histogram: com.vr.rangeslider.compose.style.VRHistogramStyle? = null
 }
 
 @Composable
@@ -1043,6 +1049,101 @@ private fun FloorsDemo() {
                 Text(stringResource(R.string.label_load), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+    }
+}
+
+@Composable
+private fun PriceFilterDemo() {
+    var values by rememberSaveable { mutableStateOf(listOf(120f, 320f)) }
+    SliderSection(
+        accent = Accent.Violet,
+        icon = R.drawable.ic_sell,
+        stringResource(R.string.title_price_filter),
+        stringResource(R.string.type_histogram),
+        stringResource(R.string.desc_price_filter),
+        SliderReadouts.budget(values[0], values[1]),
+    ) { drag ->
+        VRRangeSlider(
+            value = values[0]..values[1],
+            onValueChange = { values = listOf(it.start, it.endInclusive) },
+            valueRange = 0f..720f,
+            stepSize = 10f,
+            minSeparation = 20f,
+            rangeDraggable = true,
+            contentDescription = stringResource(R.string.title_price_filter),
+            onTrackingStart = drag.onThumbStart,
+            onTrackingStop = drag.onThumbStop,
+            style = showcaseStyle(primary = ShowcaseColors.Violet, trackHeight = 4f, tooltipMode = TooltipMode.WhileDragging) {
+                histogram = VRSliderDefaults.histogram(
+                    values = SliderReadouts.priceHistogram,
+                    primary = primary,
+                    height = 56.dp,
+                    activeColor = primary.copy(alpha = 0.75f),
+                    color = primary.copy(alpha = 0.16f),
+                )
+                formatter = SliderReadouts.money
+            },
+        )
+    }
+}
+
+@Composable
+private fun StayDemo() {
+    var values by rememberSaveable { mutableStateOf(listOf(3f, 10f)) }
+    SliderSection(
+        accent = Accent.Teal,
+        icon = R.drawable.ic_calendar_month,
+        stringResource(R.string.title_stay),
+        stringResource(R.string.type_max_gap),
+        stringResource(R.string.desc_stay),
+        SliderReadouts.stay(values[0], values[1]),
+    ) { drag ->
+        VRRangeSlider(
+            value = values[0]..values[1],
+            onValueChange = { values = listOf(it.start, it.endInclusive) },
+            valueRange = 1f..60f,
+            stepSize = 1f,
+            minSeparation = 1f,
+            maxSeparation = 14f,
+            rangeDraggable = true,
+            contentDescription = stringResource(R.string.title_stay),
+            onTrackingStart = drag.onThumbStart,
+            onTrackingStop = drag.onThumbStop,
+            style = showcaseStyle(primary = ShowcaseColors.Teal, tooltipMode = TooltipMode.WhileDragging) {
+                formatter = ValueFormatter.decimal("0").withPrefix("Day ")
+            },
+        )
+    }
+}
+
+@Composable
+private fun FileSizeDemo() {
+    var size by rememberSaveable { mutableFloatStateOf(250f) }
+    SliderSection(
+        accent = Accent.Marigold,
+        icon = R.drawable.ic_stairs,
+        stringResource(R.string.title_file_size),
+        stringResource(R.string.type_log),
+        stringResource(R.string.desc_file_size),
+        SliderReadouts.fileSize.format(size),
+    ) { drag ->
+        VRSlider(
+            value = size,
+            onValueChange = { size = it },
+            valueRange = 1f..10_240f,
+            scale = SliderScale.Logarithmic,
+            contentDescription = stringResource(R.string.title_file_size),
+            onTrackingStart = drag.onStart,
+            onTrackingStop = drag.onStop,
+            style = showcaseStyle(primary = ShowcaseColors.Marigold, tooltipMode = TooltipMode.WhileDragging) {
+                track = VRSliderDefaults.track(
+                    primary,
+                    height = trackHeight.dp,
+                    activeGradient = SliderGradient.Ember.toColors(),
+                )
+                formatter = SliderReadouts.fileSize
+            },
+        )
     }
 }
 

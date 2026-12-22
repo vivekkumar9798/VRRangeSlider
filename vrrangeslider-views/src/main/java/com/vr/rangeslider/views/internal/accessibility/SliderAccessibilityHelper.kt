@@ -8,11 +8,13 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.RangeInfoCompat
 import androidx.customview.widget.ExploreByTouchHelper
+import com.vr.rangeslider.core.model.SliderMode
+import com.vr.rangeslider.views.R
 import android.view.View
 import kotlin.math.hypot
 
 internal class SliderAccessibilityHelper(
-    host: View,
+    private val host: View,
     private val slider: AccessibleSlider,
 ) : ExploreByTouchHelper(host) {
 
@@ -50,6 +52,11 @@ internal class SliderAccessibilityHelper(
             if (spec.stepFrom(value, +1) != value) node.addAction(AccessibilityActionCompat.ACTION_SCROLL_FORWARD)
             if (spec.stepFrom(value, -1) != value) node.addAction(AccessibilityActionCompat.ACTION_SCROLL_BACKWARD)
             node.addAction(AccessibilityActionCompat.ACTION_SET_PROGRESS)
+            if (spec.rangeDraggable && spec.mode == SliderMode.Range) {
+                val context = host.context
+                node.addAction(AccessibilityActionCompat(R.id.vrs_action_move_range_forward, context.getString(R.string.vrs_move_range_forward)))
+                node.addAction(AccessibilityActionCompat(R.id.vrs_action_move_range_backward, context.getString(R.string.vrs_move_range_backward)))
+            }
         }
         thumbBounds(virtualViewId, bounds)
         @Suppress("DEPRECATION")
@@ -61,13 +68,15 @@ internal class SliderAccessibilityHelper(
         val changed = when (action) {
             AccessibilityNodeInfoCompat.ACTION_SCROLL_FORWARD -> slider.stepThumb(virtualViewId, +1)
             AccessibilityNodeInfoCompat.ACTION_SCROLL_BACKWARD -> slider.stepThumb(virtualViewId, -1)
+            R.id.vrs_action_move_range_forward -> slider.stepRange(virtualViewId, +1)
+            R.id.vrs_action_move_range_backward -> slider.stepRange(virtualViewId, -1)
             android.R.id.accessibilityActionSetProgress -> {
                 val target = arguments?.getFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE) ?: return false
                 slider.setThumbFromUser(virtualViewId, target)
             }
             else -> return false
         }
-        if (changed) invalidateVirtualView(virtualViewId)
+        if (changed) onValuesChanged()
         return changed
     }
 

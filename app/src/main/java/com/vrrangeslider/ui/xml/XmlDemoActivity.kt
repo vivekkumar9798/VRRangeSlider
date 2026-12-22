@@ -113,6 +113,16 @@ class XmlDemoActivity : AppCompatActivity() {
         setupDials()
         setupPhoto()
         setupDual()
+        section(Accent.Violet, true, headerPriceFilter, sliderPriceFilter, R.drawable.ic_sell, R.string.title_price_filter, R.string.type_histogram, R.string.desc_price_filter) {
+            SliderReadouts.budget(it[0], it[1])
+        }
+        section(Accent.Teal, true, headerStay, sliderStay, R.drawable.ic_calendar_month, R.string.title_stay, R.string.type_max_gap, R.string.desc_stay) {
+            SliderReadouts.stay(it[0], it[1])
+        }
+        sliderFileSize.valueFormatter = SliderReadouts.fileSize
+        section(Accent.Marigold, true, headerFileSize, sliderFileSize, R.drawable.ic_stairs, R.string.title_file_size, R.string.type_log, R.string.desc_file_size) {
+            SliderReadouts.fileSize.format(it[0])
+        }
         setupAutoMove()
         setupGradients()
         setupFloors()
