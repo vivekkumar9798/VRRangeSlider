@@ -91,9 +91,9 @@ implementation(libs.vrrangeslider.compose)
 
 | Module | Use it for |
 |---|---|
-| `vrrangeslider-views` | XML layouts, ViewBinding, DataBinding (`VRRangeSlider`, `VRCircularRangeSlider`) |
-| `vrrangeslider-compose` | Jetpack Compose (`VRSlider`, `VRRangeSlider`, `VRDualSlider`, `VRCircularSlider` and more) |
-| `vrrangeslider-core` | The engine only: values, steps, snapping, formatting, gradients, image crop |
+| `vrrangeslider-views` | XML layouts, ViewBinding, DataBinding (`VRRangeSlider`, `VRCircularRangeSlider`, `VRTrimmerView`, `bindRangeInputs()`) |
+| `vrrangeslider-compose` | Jetpack Compose (`VRSlider`, `VRRangeSlider`, `VRDualSlider`, `VRCircularSlider`, `VRTrimmer`, `VRRangeInputs` and more) |
+| `vrrangeslider-core` | The engine only: values, steps, snapping, scales, blocked zones, formatting, parsing, gradients, image crop, video frames |
 
 **Requirements:** minSdk 24, Java 17.
 
@@ -130,28 +130,22 @@ implementation(libs.vrrangeslider.compose)
 | Compare two separate values | [Dual](#15-dual) |
 | Watch a value play out over time | [Auto move](#16-auto-move) |
 | Save horizontal space | [Vertical](#18-vertical) or [Circular dial](#13-circular-dial) |
+| See how results spread before filtering | [Histogram](#histogram) |
+| Move a whole range in one drag | [Drag the whole range](#drag-range) |
+| Cap how long a range can be | [Maximum separation](#max-separation) |
+| Pick from a very wide span, like 1 MB to 10 GB | [Logarithmic scale](#scales) |
+| Skip times or values that are taken | [Blocked zones](#blocked-zones) |
+| Type exact numbers as well as drag | [Input boxes](#input-boxes) |
+| Cut a part of a video or voice note | [Trimmer](#trimmer) |
 
 <br/>
 
 <a name="types"></a>
 <img src="docs/readme/header-types.svg" width="100%" alt="Slider types explained" />
 
-Every type works in **XML** and in **Compose**. Open the code blocks under each phone to copy a working example.
+Every type works in **XML** and in **Compose**. Open the code blocks to copy a working example.
 
 ### 1. Single value
-
-<table>
-<tr>
-<td width="250" align="center"><img src="docs/media/01-single.gif" width="230" alt="Single value slider" /></td>
-<td>
-
-**What it does:** One thumb picks one number.
-
-**Use it for:** Distance, volume, brightness, a radius around the user.
-
-</td>
-</tr>
-</table>
 
 <details>
 <summary><b>XML</b></summary>
@@ -183,19 +177,6 @@ VRSlider(
 </details>
 
 ### 2. Range
-
-<table>
-<tr>
-<td>
-
-**What it does:** Two thumbs select a start and an end. Tooltips show both values and merge when they touch.
-
-**Use it for:** Price filters, budgets, age ranges.
-
-</td>
-<td width="250" align="center"><img src="docs/media/02-range.gif" width="230" alt="Range slider" /></td>
-</tr>
-</table>
 
 <details>
 <summary><b>XML</b></summary>
@@ -240,19 +221,6 @@ VRRangeSlider(
 
 ### 3. Multi-range
 
-<table>
-<tr>
-<td width="250" align="center"><img src="docs/media/03-multi-range.gif" width="230" alt="Multi-range slider" /></td>
-<td>
-
-**What it does:** Any number of ranges on one track, each in its own color. Ranges never overlap.
-
-**Use it for:** Split shifts, opening hours with a lunch break, several time windows.
-
-</td>
-</tr>
-</table>
-
 <details>
 <summary><b>XML</b></summary>
 
@@ -287,19 +255,6 @@ VRMultiRangeSlider(
 
 ### 4. Centered
 
-<table>
-<tr>
-<td>
-
-**What it does:** The fill grows left or right from an anchor point, so negative and positive values read clearly.
-
-**Use it for:** Adjustments such as +/- percent, balance, exposure, temperature offset.
-
-</td>
-<td width="250" align="center"><img src="docs/media/04-centered.gif" width="230" alt="Centered slider" /></td>
-</tr>
-</table>
-
 <details>
 <summary><b>XML</b></summary>
 
@@ -332,19 +287,6 @@ VRCenteredSlider(
 </details>
 
 ### 5. Stepped with push
-
-<table>
-<tr>
-<td width="250" align="center"><img src="docs/media/05-stepped-push.gif" width="230" alt="Stepped with push slider" /></td>
-<td>
-
-**What it does:** Values move in fixed steps. When one thumb reaches the other, it pushes it along instead of stopping.
-
-**Use it for:** Team size, number of rooms, any count with a minimum gap.
-
-</td>
-</tr>
-</table>
 
 <details>
 <summary><b>XML</b></summary>
@@ -379,19 +321,6 @@ VRRangeSlider(
 </details>
 
 ### 6. Discrete values
-
-<table>
-<tr>
-<td>
-
-**What it does:** Only the values you list can be picked, and every one can have its own label.
-
-**Use it for:** Ratings, sizes (S, M, L, XL), plans, uneven steps.
-
-</td>
-<td width="250" align="center"><img src="docs/media/06-discrete.gif" width="230" alt="Discrete values slider" /></td>
-</tr>
-</table>
 
 <details>
 <summary><b>XML</b></summary>
@@ -428,19 +357,6 @@ VRRangeSlider(
 
 ### 7. Time of day
 
-<table>
-<tr>
-<td width="250" align="center"><img src="docs/media/07-time.gif" width="230" alt="Time of day slider" /></td>
-<td>
-
-**What it does:** Values are minutes from midnight, shown as clock times in 12 or 24 hour format.
-
-**Use it for:** Working hours, delivery windows, quiet hours.
-
-</td>
-</tr>
-</table>
-
 <details>
 <summary><b>XML</b></summary>
 
@@ -475,19 +391,6 @@ VRRangeSlider(
 
 ### 8. Icons on thumbs
 
-<table>
-<tr>
-<td>
-
-**What it does:** Each thumb can carry its own small icon, tinted to match.
-
-**Use it for:** Start and end markers like home and flag, min and max, sun and moon.
-
-</td>
-<td width="250" align="center"><img src="docs/media/08-thumb-icons.gif" width="230" alt="Icons on thumbs slider" /></td>
-</tr>
-</table>
-
 <details>
 <summary><b>XML</b></summary>
 
@@ -521,19 +424,6 @@ VRRangeSlider(
 
 ### 9. Color follows the range
 
-<table>
-<tr>
-<td width="250" align="center"><img src="docs/media/09-range-colors.gif" width="230" alt="Color follows the range slider" /></td>
-<td>
-
-**What it does:** The range takes its color from where it sits on the track, sampled from a gradient.
-
-**Use it for:** Urgency, risk or heat levels where the color itself carries meaning.
-
-</td>
-</tr>
-</table>
-
 <details>
 <summary><b>XML</b></summary>
 
@@ -558,19 +448,6 @@ VRRangeSlider(
 
 ### 10. Animation presets
 
-<table>
-<tr>
-<td>
-
-**What it does:** Values set from code glide to their new position using one of 8 presets.
-
-**Use it for:** Preset buttons (Basic, Standard, Premium), reset actions, guided onboarding.
-
-</td>
-<td width="250" align="center"><img src="docs/media/10-animation-presets.gif" width="230" alt="Animation presets slider" /></td>
-</tr>
-</table>
-
 <details>
 <summary><b>XML</b></summary>
 
@@ -593,19 +470,6 @@ VRRangeSlider(
 </details>
 
 ### 11. Thumb shapes
-
-<table>
-<tr>
-<td width="250" align="center"><img src="docs/media/11-thumb-shapes.gif" width="230" alt="Thumb shapes slider" /></td>
-<td>
-
-**What it does:** Circle, rounded rectangle or diamond thumbs, with labels above or below a square track.
-
-**Use it for:** Matching your brand, or showing that a slider is a different kind of control.
-
-</td>
-</tr>
-</table>
 
 <details>
 <summary><b>XML</b></summary>
@@ -639,19 +503,6 @@ VRSliderDefaults.style(
 
 ### 12. Images inside the range
 
-<table>
-<tr>
-<td>
-
-**What it does:** Your own drawable fills the selected part: stretched, revealed (fill) or repeated (tile).
-
-**Use it for:** Surge pricing stripes, color pickers, product textures.
-
-</td>
-<td width="250" align="center"><img src="docs/media/12-range-images.gif" width="230" alt="Images inside the range slider" /></td>
-</tr>
-</table>
-
 <details>
 <summary><b>XML</b></summary>
 
@@ -676,19 +527,6 @@ VRSliderDefaults.track(
 </details>
 
 ### 13. Circular dial
-
-<table>
-<tr>
-<td width="250" align="center"><img src="docs/media/13-circular.gif" width="230" alt="Circular dial slider" /></td>
-<td>
-
-**What it does:** A full circle or a gauge arc. Drag the thumbs around, with the value shown in the middle. It can turn clockwise or anticlockwise.
-
-**Use it for:** Shift planners, sleep schedules, timers, fee gauges.
-
-</td>
-</tr>
-</table>
 
 <details>
 <summary><b>XML</b></summary>
@@ -729,19 +567,6 @@ VRCircularRangeSlider(
 
 ### 14. Photo thumbs
 
-<table>
-<tr>
-<td>
-
-**What it does:** Any picture, cropped into the thumb with a clean ring. Load from resources, a Bitmap, or the gallery, with optional automatic face crop.
-
-**Use it for:** Profile pictures, people comparison, branded logos.
-
-</td>
-<td width="250" align="center"><img src="docs/media/14-photo-thumbs.gif" width="230" alt="Photo thumbs slider" /></td>
-</tr>
-</table>
-
 <details>
 <summary><b>XML</b></summary>
 
@@ -775,19 +600,6 @@ VRSliderDefaults.thumb(
 
 ### 15. Dual
 
-<table>
-<tr>
-<td width="250" align="center"><img src="docs/media/15-dual.gif" width="230" alt="Dual slider" /></td>
-<td>
-
-**What it does:** Two independent thumbs on one track that can pass each other, each in its own color. Unlike a range, nothing is selected between them.
-
-**Use it for:** Comparing two values: your price vs the market, before vs after.
-
-</td>
-</tr>
-</table>
-
 <details>
 <summary><b>XML</b></summary>
 
@@ -818,19 +630,6 @@ VRDualSlider(
 </details>
 
 ### 16. Auto move
-
-<table>
-<tr>
-<td>
-
-**What it does:** The slider travels by itself from one value to another over any duration, once, repeating or back and forth. A touch stops it.
-
-**Use it for:** Playback of a day, progress previews, demos and tutorials.
-
-</td>
-<td width="250" align="center"><img src="docs/media/16-auto-move.gif" width="230" alt="Auto move slider" /></td>
-</tr>
-</table>
 
 <details>
 <summary><b>XML</b></summary>
@@ -863,19 +662,6 @@ AutoMoveEffect(
 
 ### 17. Gradient presets
 
-<table>
-<tr>
-<td width="250" align="center"><img src="docs/media/17-gradient-presets.gif" width="230" alt="Gradient presets slider" /></td>
-<td>
-
-**What it does:** 10 ready-made gradients blended in OKLab, so the colors stay vivid where they meet.
-
-**Use it for:** Beautiful defaults without picking colors: Ocean, Sunset, Aurora, Twilight, Mint, Ember, Berry, Lagoon, Heat, Graphite.
-
-</td>
-</tr>
-</table>
-
 <details>
 <summary><b>XML</b></summary>
 
@@ -897,19 +683,6 @@ VRSliderDefaults.track(activeGradient = SliderGradient.Aurora.toColors())
 </details>
 
 ### 18. Vertical
-
-<table>
-<tr>
-<td>
-
-**What it does:** Every slider type also works vertically, with the lowest value at the bottom.
-
-**Use it for:** Floors, levels, equalizers, compact side panels.
-
-</td>
-<td width="250" align="center"><img src="docs/media/18-vertical.gif" width="230" alt="Vertical slider" /></td>
-</tr>
-</table>
 
 <details>
 <summary><b>XML</b></summary>
@@ -942,19 +715,6 @@ VRRangeSlider(
 </details>
 
 ### 19. Disabled
-
-<table>
-<tr>
-<td width="250" align="center"><img src="docs/media/19-disabled.png" width="230" alt="Disabled slider" /></td>
-<td>
-
-**What it does:** A dimmed, read-only state that keeps the values visible.
-
-**Use it for:** Locked plans, fields waiting on another choice, premium features.
-
-</td>
-</tr>
-</table>
 
 <details>
 <summary><b>XML</b></summary>
@@ -1149,6 +909,8 @@ app:vrs_activeTrackImage="@drawable/stripes"
 app:vrs_activeTrackImageMode="tile"
 ```
 
+<a name="histogram"></a>
+
 ### 📊 Histogram above the track
 
 Show how your data is spread, like the number of stays in each price band. Pass one height per bar; bars split the track into equal widths and the ones inside the selection light up.
@@ -1172,6 +934,8 @@ VRRangeSlider(
 
 The value bubble floats over the bars, so no empty band is left above them. Set `vrs_tooltipOverHistogram="false"` or `histogram(tooltipOverlap = false)` to place it above the bars instead. On vertical sliders the bars grow beside the track.
 
+<a name="drag-range"></a>
+
 ### ↔️ Drag the whole range
 
 Drag between the thumbs to move the range and keep its width. Tapping still moves the nearest thumb, and narrow ranges can be grabbed between the visible thumbs. Shift + arrow keys move the whole range, and TalkBack offers "Move range forward" and "Move range back" actions.
@@ -1184,6 +948,8 @@ app:vrs_rangeDraggable="true"
 VRRangeSlider(value = dates, onValueChange = { dates = it }, rangeDraggable = true)
 ```
 
+<a name="max-separation"></a>
+
 ### 📏 Maximum separation
 
 Limit how wide a range can be, for example a booking of at most 14 nights. Works with `block` and `push`, with steps, and with several ranges.
@@ -1195,6 +961,8 @@ app:vrs_maxSeparation="14"
 ```kotlin
 VRRangeSlider(value = stay, onValueChange = { stay = it }, valueRange = 1f..60f, stepSize = 1f, maxSeparation = 14f)
 ```
+
+<a name="scales"></a>
 
 ### 📈 Logarithmic and custom scales
 
@@ -1210,6 +978,8 @@ slider.valueScale = SliderScale.Power(2f)
 ```
 
 Implement `SliderScale` for your own mapping.
+
+<a name="blocked-zones"></a>
 
 ### 🚧 Blocked zones
 
@@ -1238,6 +1008,8 @@ VRRangeSlider(
 )
 ```
 
+<a name="input-boxes"></a>
+
 ### ⌨️ Input boxes
 
 Let people type the exact numbers. The boxes follow the slider while it is dragged, and a typed value is applied on Next, Done or when the box loses focus. Typed values follow the slider's rules: range, steps, separation and blocked zones. `"$1,200"` reads as 1200.
@@ -1259,6 +1031,8 @@ VRRangeInputs(
 ```
 
 Pass a `ValueParser` to read your own formats.
+
+<a name="trimmer"></a>
 
 ### ✂️ Trimmer
 
@@ -1506,7 +1280,9 @@ VRCircularRangeSlider(
 <img src="docs/readme/header-sample.svg" width="100%" alt="Sample app" />
 
 The `app` module shows all 19 types three times: XML with ViewBinding, two-way DataBinding with a ViewModel,
-and Jetpack Compose. Open the project in Android Studio and run the `app` configuration.
+and Jetpack Compose. The XML and Compose screens also show the newer features: histogram with range drag,
+maximum separation, logarithmic scale, blocked zones, input boxes, and video and voice trimmers.
+Open the project in Android Studio and run the `app` configuration.
 
 <br/>
 
