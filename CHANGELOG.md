@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Markers: pins on the track with an optional label under it, such as "Average" or "Recommended". Set `markerSnap` and a dragged thumb snaps onto a nearby marker. `vrs_markers`, `vrs_markerLabels`, `vrs_markerSnap`, `markers`, `markerSnap`, and `VRSliderDefaults.markers()` in Compose. Labels that would overlap the one before are left out.
+- Limit haptics: a firm buzz when a drag runs into the track end, the other thumb, the maximum separation or a blocked zone, and a light one when a thumb lands on a marker. On by default; turn off with `vrs_limitHaptic="false"`, `isLimitHapticOn` or `VRSliderDefaults.style(limitHaptic = false)`.
+- Jump keys: Home and End go to the track ends, Page Up and Page Down move a tenth of the track. Hold Shift on a draggable range to move the whole range. Works on linear and circular sliders in Views and Compose. `SliderSpec.jump()` and `pageFrom()` share the logic.
+
 ## 1.1.0
 
 ### Added

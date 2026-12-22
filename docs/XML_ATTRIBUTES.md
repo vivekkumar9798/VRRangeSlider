@@ -29,6 +29,7 @@
 | `vrs_animation` | `none` `smooth` `snappy` `gentle` `linear` `bouncy` `elastic` `bounce` | Animation preset |
 | `vrs_animationDuration` | integer (ms) | Override preset duration |
 | `vrs_hapticFeedback` | boolean | Tick on each step |
+| `vrs_limitHaptic` | boolean | Buzz at a limit or on a marker (default `true`) |
 | `android:enabled` | boolean | Disabled state |
 </details>
 
@@ -55,6 +56,12 @@
 | `vrs_tooltipOverHistogram` | boolean | Bubble floats over the bars (default `true`) |
 | `vrs_blockedRanges` | float array | Start, end pairs that cannot be picked |
 | `vrs_blockedColor` / `vrs_blockedStripeColor` | color | Blocked band and its stripes |
+| `vrs_markers` | float array | Marker values |
+| `vrs_markerLabels` | string array | One label per marker, under the track |
+| `vrs_markerSnap` | float | Snap distance as a fraction of the track, 0 turns it off |
+| `vrs_markerColor` / `vrs_markerLabelColor` | color | Pin and label colors |
+| `vrs_markerWidth` / `vrs_markerHeight` | dimension | Pin thickness and length |
+| `vrs_markerLabelTextSize` / `vrs_markerLabelMargin` | dimension | Label size and gap under the track |
 </details>
 
 <details>

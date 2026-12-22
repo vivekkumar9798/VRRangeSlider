@@ -65,6 +65,7 @@ internal fun DrawScope.drawSlider(
     spec.activeSegments(visual).forEachIndexed { index, segment -> drawSegment(scene, index, segment) }
     drawBlockedZones(scene)
     drawTicks(scene)
+    drawMarkers(scene)
     for (index in visual.indices) drawThumb(scene, index, index in focused)
     drawTooltips(scene)
 }
@@ -265,6 +266,45 @@ private fun DrawScope.drawTicks(scene: Scene) {
                 drawText(layout, topLeft = Offset(cx - half, scene.g.tickLabelTop), alpha = scene.alpha)
             }
         }
+    }
+}
+
+private fun DrawScope.drawMarkers(scene: Scene) {
+    val markers = scene.spec.trackMarkers
+    if (markers.isEmpty()) return
+    val style = scene.style.markers
+    val g = scene.g
+    val width = style.width.toPx()
+    val height = style.height.toPx()
+    for (marker in markers) {
+        val x = g.xAt(scene.spec.fractionOf(marker.value))
+        drawRoundRect(
+            color = marker.color?.let { Color(it) } ?: style.color,
+            topLeft = Offset(x - width / 2f, g.centerY - height / 2f),
+            size = Size(width, height),
+            cornerRadius = CornerRadius(width / 2f),
+            alpha = scene.alpha,
+        )
+    }
+    var lastEnd = Float.NEGATIVE_INFINITY
+    val ordered = if (g.isRtl) markers.asReversed() else markers
+    for (marker in ordered) {
+        val label = marker.label ?: continue
+        val layout = scene.measurer.measure(label, style.labelTextStyle)
+        val x = g.xAt(scene.spec.fractionOf(marker.value))
+        if (g.isVertical) {
+            val half = layout.size.height / 2f
+            val along = x.coerceIn(g.contentStart + half, g.contentEnd - half)
+            val pivot = Offset(along, g.markerLabelTop)
+            upright(g, pivot) { drawText(layout, topLeft = Offset(pivot.x, pivot.y - half), alpha = scene.alpha) }
+            continue
+        }
+        val half = layout.size.width / 2f
+        val cx = x.coerceIn(g.contentStart + half, g.contentEnd - half)
+        // Labels that would overlap the previous one are left out; the pin still shows.
+        if (cx - half < lastEnd) continue
+        drawText(layout, topLeft = Offset(cx - half, g.markerLabelTop), alpha = scene.alpha)
+        lastEnd = cx + half + style.labelMargin.toPx()
     }
 }
 

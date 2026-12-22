@@ -1,6 +1,7 @@
 package com.vrrangeslider.ui.common
 
 import com.vr.rangeslider.core.format.ValueFormatter
+import com.vr.rangeslider.core.model.SliderMarker
 import kotlin.math.roundToInt
 
 object SliderReadouts {
@@ -93,6 +94,13 @@ object SliderReadouts {
         val rest = minutes % 60
         return if (rest == 0) "$hours h" else "$hours h $rest min"
     }
+
+    /** Pins on the salary demo: where the market sits. */
+    val salaryMarkers: List<SliderMarker> = listOf(
+        SliderMarker(60000f, "Low"),
+        SliderMarker(95000f, "Average"),
+        SliderMarker(150000f, "Top 10%"),
+    )
 
     /** Already booked meeting slots, in minutes from midnight. */
     val bookedSlots: List<ClosedFloatingPointRange<Float>> = listOf(600f..690f, 780f..840f, 960f..1050f)

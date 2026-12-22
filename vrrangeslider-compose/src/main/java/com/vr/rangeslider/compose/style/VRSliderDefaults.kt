@@ -164,7 +164,21 @@ object VRSliderDefaults {
         animation: SliderAnimation = SliderAnimation.Smooth,
         animationDurationMillis: Int? = null,
         histogram: VRHistogramStyle? = null,
-    ) = VRSliderStyle(track, thumb, tooltip, ticks, valueFormatter, hapticFeedback, animation, animationDurationMillis, histogram)
+        markers: VRMarkerStyle = markers(),
+        limitHaptic: Boolean = true,
+    ) = VRSliderStyle(
+        track, thumb, tooltip, ticks, valueFormatter, hapticFeedback, animation, animationDurationMillis, histogram,
+        markers, limitHaptic,
+    )
+
+    /** Style for the marker pins on the track and their labels. */
+    fun markers(
+        color: Color = Color(0xFF334155),
+        width: Dp = 2.dp,
+        height: Dp = 16.dp,
+        labelTextStyle: TextStyle = TextStyle(color = Color(0xFF66708A), fontSize = 11.sp),
+        labelMargin: Dp = 4.dp,
+    ) = VRMarkerStyle(color, width, height, labelTextStyle, labelMargin)
 
     /** Style for [com.vr.rangeslider.compose.VRTrimmer]. */
     fun trimmer(

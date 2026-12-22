@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import com.vr.rangeslider.compose.internal.SliderContent
 import com.vr.rangeslider.compose.style.VRSliderDefaults
 import com.vr.rangeslider.compose.style.VRSliderStyle
+import com.vr.rangeslider.core.model.SliderMarker
 import com.vr.rangeslider.core.model.SliderMode
 import com.vr.rangeslider.core.model.SliderOrientation
 import com.vr.rangeslider.core.model.SliderScale
@@ -28,6 +29,8 @@ fun VRRangeSlider(
     rangeDraggable: Boolean = false,
     scale: SliderScale = SliderScale.Linear,
     blockedRanges: List<ClosedFloatingPointRange<Float>> = emptyList(),
+    markers: List<SliderMarker> = emptyList(),
+    markerSnap: Float = 0f,
     enabled: Boolean = true,
     orientation: SliderOrientation = SliderOrientation.Horizontal,
     style: VRSliderStyle = VRSliderDefaults.style(),
@@ -36,7 +39,7 @@ fun VRRangeSlider(
     onTrackingStart: ((thumbIndex: Int) -> Unit)? = null,
     onTrackingStop: ((thumbIndex: Int) -> Unit)? = null,
 ) {
-    val spec = remember(valueRange, stepSize, discreteValues, minSeparation, collision, snapMode, maxSeparation, rangeDraggable, scale, blockedRanges) {
+    val spec = remember(valueRange, stepSize, discreteValues, minSeparation, collision, snapMode, maxSeparation, rangeDraggable, scale, blockedRanges, markers, markerSnap) {
         SliderSpec(
             valueFrom = valueRange.start,
             valueTo = valueRange.endInclusive,
@@ -49,6 +52,8 @@ fun VRRangeSlider(
             maxSeparation = maxSeparation,
             scale = scale,
             blockedRanges = blockedRanges,
+            markers = markers,
+            markerSnap = markerSnap,
             rangeDraggable = rangeDraggable,
         )
     }

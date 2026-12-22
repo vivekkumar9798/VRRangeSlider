@@ -129,6 +129,7 @@ implementation(libs.vrrangeslider.compose)
 | Skip times or values that are taken | [Blocked zones](docs/FEATURES.md#blocked-zones) |
 | Type exact numbers as well as drag | [Input boxes](docs/FEATURES.md#input-boxes) |
 | Cut a part of a video or voice note | [Trimmer](docs/FEATURES.md#trimmer) |
+| Show reference points like "Average" | [Markers](docs/FEATURES.md#markers) |
 
 <br/>
 

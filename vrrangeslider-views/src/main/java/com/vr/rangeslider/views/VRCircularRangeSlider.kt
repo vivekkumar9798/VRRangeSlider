@@ -32,6 +32,8 @@ import androidx.core.view.ViewCompat
 import com.vr.rangeslider.core.animation.SliderAnimation
 import com.vr.rangeslider.core.color.SliderGradient
 import com.vr.rangeslider.core.engine.DragSession
+import com.vr.rangeslider.core.engine.SliderJump
+import com.vr.rangeslider.core.engine.jump
 import com.vr.rangeslider.core.engine.ThumbPick
 import com.vr.rangeslider.core.engine.ThumbPicker
 import com.vr.rangeslider.core.format.ValueFormatter
@@ -661,6 +663,18 @@ class VRCircularRangeSlider(
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (isEnabled) {
+            val jump = when (keyCode) {
+                KeyEvent.KEYCODE_MOVE_HOME -> SliderJump.Home
+                KeyEvent.KEYCODE_MOVE_END -> SliderJump.End
+                KeyEvent.KEYCODE_PAGE_UP -> SliderJump.PageUp
+                KeyEvent.KEYCODE_PAGE_DOWN -> SliderJump.PageDown
+                else -> null
+            }
+            if (jump != null) {
+                val thumb = keyboardFocusedThumb() ?: values.lastIndex
+                applyUserValues(spec.jump(values, thumb, jump))
+                return true
+            }
             val direction = when (keyCode) {
                 KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_PLUS, KeyEvent.KEYCODE_EQUALS -> 1
                 KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_MINUS -> -1
@@ -691,8 +705,9 @@ class VRCircularRangeSlider(
         invalidate()
     }
 
-    private fun setThumbFromUser(index: Int, target: Float): Boolean {
-        val next = spec.moveThumb(values, index, target)
+    private fun setThumbFromUser(index: Int, target: Float): Boolean = applyUserValues(spec.moveThumb(values, index, target))
+
+    private fun applyUserValues(next: List<Float>): Boolean {
         if (next == values) return false
         commitValues(next, fromUser = true)
         animateVisualTo(next)

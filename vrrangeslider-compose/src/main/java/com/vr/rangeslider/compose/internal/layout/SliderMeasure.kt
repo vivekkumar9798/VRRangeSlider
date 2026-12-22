@@ -29,6 +29,13 @@ internal fun sliderMetrics(
         vertical -> widestTickLabel(style, spec, measurer)
         else -> measurer.measure("0", ticks.labelTextStyle).size.height.toFloat()
     }
+    val markerStyle = style.markers
+    val markers = spec.trackMarkers
+    val markerLabelHeight = when {
+        markers.none { it.label != null } -> 0f
+        vertical -> markers.maxOf { m -> m.label?.let { measurer.measure(it, markerStyle.labelTextStyle).size.width.toFloat() } ?: 0f }
+        else -> measurer.measure("0", markerStyle.labelTextStyle).size.height.toFloat()
+    }
     val track = style.track
     val thumb = style.thumb
     val activeHeight = (track.activeHeight ?: track.height).toPx() * if (track.highlightActiveRange) HIGHLIGHT_SCALE else 1f
@@ -47,6 +54,9 @@ internal fun sliderMetrics(
         histogramHeight = style.histogram?.takeIf { it.values.isNotEmpty() }?.height?.toPx() ?: 0f,
         histogramMargin = style.histogram?.margin?.toPx() ?: 0f,
         tooltipOverHistogram = style.histogram?.tooltipOverlap ?: true,
+        markerLabelHeight = markerLabelHeight,
+        markerLabelMargin = if (markerLabelHeight > 0f) markerStyle.labelMargin.toPx() else 0f,
+        markerReach = if (markers.isNotEmpty()) markerStyle.height.toPx() / 2f else 0f,
     )
 }
 

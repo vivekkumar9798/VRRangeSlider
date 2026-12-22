@@ -896,6 +896,38 @@
                     android:orientation="vertical">
 
                     <include
+                        android:id="@+id/headerSalary"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderSalary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:vrs_endValue="120000"
+                        app:vrs_markerLabels="@array/salary_marker_labels"
+                        app:vrs_markerSnap="0.03"
+                        app:vrs_markers="@array/salary_markers"
+                        app:vrs_minSeparation="5000"
+                        app:vrs_startValue="70000"
+                        app:vrs_stepSize="1000"
+                        app:vrs_valueFrom="30000"
+                        app:vrs_valueTo="200000" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
                         android:id="@+id/headerPriceInputs"
                         layout="@layout/view_section_header" />
 
