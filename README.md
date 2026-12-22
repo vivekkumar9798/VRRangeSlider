@@ -26,7 +26,7 @@
 
 <br/>
 
-<img src="docs/readme/features.svg" width="100%" alt="19 slider types, XML and Compose, smooth gradients, photo thumbs, circular dials, auto move, animation presets, accessible, pure Kotlin" />
+<img src="docs/readme/features.svg" width="100%" alt="19 slider types, XML and Compose, smooth gradients, photo thumbs, circular dials, auto move, animation presets, accessible, pure Kotlin, histogram, range drag and limits, log and custom scales, blocked zones, input boxes, media trimmer" />
 
 <a name="download"></a>
 <img src="docs/readme/header-download.svg" width="100%" alt="Download" />
