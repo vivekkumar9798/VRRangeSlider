@@ -221,6 +221,72 @@ VRRangeSlider(
 )
 ```
 
+<a name="markers"></a>
+
+### 📍 Markers
+
+Pins on the track for reference points, such as "Average" or "Recommended", with an optional label under the track. Set `markerSnap` (a fraction of the track) and a dragged thumb snaps onto a marker when it comes that close. Labels that would overlap the one before are left out; the pin still shows.
+
+```xml
+<!-- res/values/arrays.xml -->
+<array name="salary_markers">
+    <item>60000</item>
+    <item>95000</item>
+</array>
+<string-array name="salary_marker_labels">
+    <item>Low</item>
+    <item>Average</item>
+</string-array>
+
+app:vrs_markers="@array/salary_markers"
+app:vrs_markerLabels="@array/salary_marker_labels"
+app:vrs_markerSnap="0.03"
+app:vrs_markerColor="#334155"
+```
+
+```kotlin
+slider.markers = listOf(SliderMarker(60000f, "Low"), SliderMarker(95000f, "Average", color = Color.RED))
+slider.markerSnap = 0.03f
+
+VRRangeSlider(
+    value = salary,
+    onValueChange = { salary = it },
+    valueRange = 30000f..200000f,
+    markers = listOf(SliderMarker(60000f, "Low"), SliderMarker(95000f, "Average")),
+    markerSnap = 0.03f,
+    style = VRSliderDefaults.style(markers = VRSliderDefaults.markers(color = Color(0xFF334155))),
+)
+```
+
+<a name="haptics"></a>
+
+### 📳 Limit haptics
+
+A drag that runs into something gives a firm buzz once: the track end, the other thumb, the maximum separation or a blocked zone. Landing on a marker gives a light one. Stepped sliders still tick on each step. It is on by default and follows the main haptic switch.
+
+```xml
+app:vrs_limitHaptic="false"
+```
+
+```kotlin
+slider.isLimitHapticOn = false
+
+VRSlider(value = v, onValueChange = { v = it }, style = VRSliderDefaults.style(limitHaptic = false))
+```
+
+<a name="keyboard"></a>
+
+### ⌨️ Keyboard keys
+
+| Key | What it does |
+|---|---|
+| Arrow keys, `+`, `-` | One step |
+| Page Up / Page Down | A tenth of the track, in whole steps |
+| Home / End | Track start or end, stopping at the other thumb |
+| Shift + any of these | Moves the whole range, when `rangeDraggable` is on |
+
+These work in Views and Compose, on linear and circular sliders, with no setup.
+
 <a name="input-boxes"></a>
 
 ### ⌨️ Input boxes

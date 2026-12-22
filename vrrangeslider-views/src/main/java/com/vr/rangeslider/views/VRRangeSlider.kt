@@ -36,12 +36,15 @@ import androidx.core.view.ViewCompat
 import com.vr.rangeslider.core.animation.SliderAnimation
 import com.vr.rangeslider.core.color.SliderGradient
 import com.vr.rangeslider.core.engine.DragSession
+import com.vr.rangeslider.core.engine.SliderJump
+import com.vr.rangeslider.core.engine.jump
 import com.vr.rangeslider.core.engine.ThumbPick
 import com.vr.rangeslider.core.engine.ThumbPicker
 import com.vr.rangeslider.core.format.ValueFormatter
 import com.vr.rangeslider.core.layout.SliderGeometry
 import com.vr.rangeslider.core.model.GradientSpan
 import com.vr.rangeslider.core.model.RangeColorProvider
+import com.vr.rangeslider.core.model.SliderMarker
 import com.vr.rangeslider.core.model.SliderMode
 import com.vr.rangeslider.core.model.SliderOrientation
 import com.vr.rangeslider.core.model.SliderScale
@@ -168,6 +171,23 @@ class VRRangeSlider(
         get() = spec.blockedRanges
         set(value) {
             spec = spec.copy(blockedRanges = value)
+        }
+
+    /** Pins on the track, such as "Average" or "Recommended", with an optional label under the track. */
+    var markers: List<SliderMarker>
+        get() = spec.markers
+        set(value) {
+            spec = spec.copy(markers = value)
+        }
+
+    /**
+     * How close a dragged thumb must come to a marker to snap onto it, as a fraction of the track
+     * (0.02 is 2%). 0, the default, turns snapping off.
+     */
+    var markerSnap: Float
+        get() = spec.markerSnap
+        set(value) {
+            spec = spec.copy(markerSnap = value.coerceIn(0f, 1f))
         }
 
     var thumbCollision: ThumbCollision
@@ -330,6 +350,22 @@ class VRRangeSlider(
     @get:ColorInt var blockedColor: Int by style(0x33E5484D)
 
     @get:ColorInt var blockedStripeColor: Int by style(0x8CE5484D.toInt())
+
+    @get:ColorInt var markerColor: Int by style(DEFAULT_MARKER_COLOR)
+
+    @get:ColorInt var markerLabelColor: Int by style(DEFAULT_LABEL_COLOR)
+
+    @get:Px var markerWidth: Float by style(dp(2f))
+
+    /** Full length of a marker pin across the track. */
+    @get:Px var markerHeight: Float by style(dp(16f), layout = true)
+
+    @get:Px var markerLabelTextSize: Float by style(sp(11f), layout = true)
+
+    @get:Px var markerLabelMargin: Float by style(dp(4f), layout = true)
+
+    /** When true (the default) a drag that runs into a limit, or lands on a marker, gives a short vibration. */
+    var isLimitHapticOn: Boolean = true
 
     /** When true (the default) the value bubble floats over the histogram instead of sitting above it. */
     var isTooltipOverHistogram: Boolean by style(true, layout = true)
@@ -601,6 +637,12 @@ class VRRangeSlider(
         isTooltipOverHistogram = a.getBoolean(R.styleable.VrsRangeSlider_vrs_tooltipOverHistogram, true)
         blockedColor = a.getColor(R.styleable.VrsRangeSlider_vrs_blockedColor, blockedColor)
         blockedStripeColor = a.getColor(R.styleable.VrsRangeSlider_vrs_blockedStripeColor, blockedStripeColor)
+        markerColor = a.getColor(R.styleable.VrsRangeSlider_vrs_markerColor, markerColor)
+        markerLabelColor = a.getColor(R.styleable.VrsRangeSlider_vrs_markerLabelColor, markerLabelColor)
+        markerWidth = a.getDimension(R.styleable.VrsRangeSlider_vrs_markerWidth, markerWidth)
+        markerHeight = a.getDimension(R.styleable.VrsRangeSlider_vrs_markerHeight, markerHeight)
+        markerLabelTextSize = a.getDimension(R.styleable.VrsRangeSlider_vrs_markerLabelTextSize, markerLabelTextSize)
+        markerLabelMargin = a.getDimension(R.styleable.VrsRangeSlider_vrs_markerLabelMargin, markerLabelMargin)
 
         thumbShape = ThumbShape.entries[a.getInt(R.styleable.VrsRangeSlider_vrs_thumbShape, 0)]
         thumbWidth = a.getDimension(R.styleable.VrsRangeSlider_vrs_thumbWidth, thumbWidth)
@@ -653,6 +695,7 @@ class VRRangeSlider(
         val fontId = a.getResourceId(R.styleable.VrsRangeSlider_vrs_fontFamily, 0)
         if (fontId != 0 && !isInEditMode) typeface = ResourcesCompat.getFont(context, fontId)
         isHapticFeedbackOn = a.getBoolean(R.styleable.VrsRangeSlider_vrs_hapticFeedback, true)
+        isLimitHapticOn = a.getBoolean(R.styleable.VrsRangeSlider_vrs_limitHaptic, true)
         sliderAnimation = SliderAnimation.entries[a.getInt(R.styleable.VrsRangeSlider_vrs_animation, SliderAnimation.Smooth.ordinal)]
         if (a.hasValue(R.styleable.VrsRangeSlider_vrs_animationDuration)) {
             animationDuration = a.getInt(R.styleable.VrsRangeSlider_vrs_animationDuration, 0).toLong()
@@ -682,6 +725,8 @@ class VRRangeSlider(
                 .takeIf { it != 0 }
                 ?.let { id -> readFloatArray(id).chunked(2).filter { it.size == 2 }.map { it[0]..it[1] } }
                 .orEmpty(),
+            markers = readMarkers(a),
+            markerSnap = a.getFloat(R.styleable.VrsRangeSlider_vrs_markerSnap, 0f).coerceIn(0f, 1f),
             collision = ThumbCollision.entries[a.getInt(R.styleable.VrsRangeSlider_vrs_thumbCollision, 0)],
             snapMode = SnapMode.entries[a.getInt(R.styleable.VrsRangeSlider_vrs_snapMode, 0)],
             anchorValue = if (a.hasValue(R.styleable.VrsRangeSlider_vrs_anchorValue)) {
@@ -702,6 +747,15 @@ class VRRangeSlider(
             else -> newSpec.defaultValues()
         }
         setValues(initial)
+    }
+
+    private fun readMarkers(a: TypedArray): List<SliderMarker> {
+        val id = a.getResourceId(R.styleable.VrsRangeSlider_vrs_markers, 0)
+        if (id == 0) return emptyList()
+        val labels = a.getTextArray(R.styleable.VrsRangeSlider_vrs_markerLabels)
+        return readFloatArray(id).mapIndexed { index, value ->
+            SliderMarker(value, labels?.getOrNull(index)?.toString()?.takeIf { it.isNotEmpty() })
+        }
     }
 
     private fun readFloatArray(id: Int): List<Float> = resources.obtainTypedArray(id).use { array ->
@@ -871,9 +925,11 @@ class VRRangeSlider(
         val thumb = s.thumbIndex
         if (!hadThumb && thumb != null) startTracking(thumb)
         visual = s.visual
-        if (changed) {
-            commitValues(s.values, fromUser = true)
-            if (spec.isDiscrete) tick()
+        if (changed) commitValues(s.values, fromUser = true)
+        when {
+            s.hitLimit && isLimitHapticOn -> buzz(limit = true)
+            s.hitMarker && isLimitHapticOn -> buzz(limit = false)
+            changed && spec.isDiscrete -> tick()
         }
         invalidate()
     }
@@ -940,8 +996,31 @@ class VRRangeSlider(
         performHapticFeedback(feedback)
     }
 
+    /** A firmer buzz than [tick]: a reject double tap at a limit, a confirm tap on a marker. */
+    private fun buzz(limit: Boolean) {
+        if (!isHapticFeedbackOn) return
+        val feedback = when {
+            Build.VERSION.SDK_INT >= 30 -> if (limit) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.CONFIRM
+            limit -> HapticFeedbackConstants.LONG_PRESS
+            else -> HapticFeedbackConstants.VIRTUAL_KEY
+        }
+        performHapticFeedback(feedback)
+    }
+
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (isEnabled) {
+            val jump = when (keyCode) {
+                KeyEvent.KEYCODE_MOVE_HOME -> SliderJump.Home
+                KeyEvent.KEYCODE_MOVE_END -> SliderJump.End
+                KeyEvent.KEYCODE_PAGE_UP -> SliderJump.PageUp
+                KeyEvent.KEYCODE_PAGE_DOWN -> SliderJump.PageDown
+                else -> null
+            }
+            if (jump != null) {
+                val thumb = keyboardFocusedThumb() ?: values.lastIndex
+                applyUserValues(spec.jump(values, thumb, jump, wholeRange = event.isShiftPressed))
+                return true
+            }
             val rtl = layoutDirection == LAYOUT_DIRECTION_RTL && orientation == SliderOrientation.Horizontal
             val vertical = orientation == SliderOrientation.Vertical
             val direction = when (keyCode) {
@@ -1175,6 +1254,7 @@ class VRRangeSlider(
     companion object {
         private const val DEFAULT_PRIMARY = 0xFF2747E8.toInt()
         private const val DEFAULT_LABEL_COLOR = 0xFF66708A.toInt()
+        private const val DEFAULT_MARKER_COLOR = 0xFF334155.toInt()
         private const val KEY_SUPER_STATE = "vrs_super_state"
         private const val KEY_VALUES = "vrs_values"
         private const val KEY_TOUCHED = "vrs_touched"

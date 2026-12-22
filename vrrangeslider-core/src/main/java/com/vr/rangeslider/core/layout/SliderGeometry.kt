@@ -17,6 +17,8 @@ data class SliderGeometry(
     val contentEnd: Float = length,
     val histogramTop: Float = centerY,
     val histogramBottom: Float = centerY,
+    /** Top of the marker labels under the track. */
+    val markerLabelTop: Float = centerY,
 ) {
     val histogramHeight: Float get() = histogramBottom - histogramTop
 
@@ -86,6 +88,8 @@ data class SliderGeometry(
             val hasHistogram = metrics.histogramHeight > 0f
             val histogramTop = if (hasHistogram) centerY - metrics.histogramReach else centerY
             val histogramBottom = if (hasHistogram) histogramTop + metrics.histogramHeight else centerY
+            val belowThumbs = bandTop + metrics.thumbBand + (if (labelsAbove) 0f else labelBand)
+            val markerLabelTop = belowThumbs + metrics.markerLabelMargin
             val thumbOnlyTop = centerY - metrics.thumbHeight * metrics.thumbPressedScale / 2f
             val thumbTop = if (overlap) thumbOnlyTop else minOf(thumbOnlyTop, histogramTop)
             return SliderGeometry(
@@ -101,6 +105,7 @@ data class SliderGeometry(
                 contentEnd = along - alongEndPadding,
                 histogramTop = histogramTop,
                 histogramBottom = histogramBottom,
+                markerLabelTop = markerLabelTop,
             )
         }
 

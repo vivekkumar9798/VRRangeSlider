@@ -40,6 +40,18 @@
         <item>0.04</item>
     </array>
     <!-- Booked meeting slots as start, end pairs in minutes from midnight. -->
+    <array name="salary_markers">
+        <item>60000</item>
+        <item>95000</item>
+        <item>150000</item>
+    </array>
+
+    <string-array name="salary_marker_labels">
+        <item>Low</item>
+        <item>Average</item>
+        <item>Top 10%</item>
+    </string-array>
+
     <array name="booked_slots">
         <item>600</item>
         <item>690</item>

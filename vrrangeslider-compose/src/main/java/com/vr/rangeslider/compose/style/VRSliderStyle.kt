@@ -15,6 +15,9 @@ data class VRSliderStyle(
     val animation: SliderAnimation = SliderAnimation.Smooth,
     val animationDurationMillis: Int? = null,
     val histogram: VRHistogramStyle? = null,
+    val markers: VRMarkerStyle = VRSliderDefaults.markers(),
+    /** When true (the default) a drag that runs into a limit, or lands on a marker, gives a short vibration. */
+    val limitHaptic: Boolean = true,
 ) {
     val resolvedDurationMillis: Int get() = animationDurationMillis ?: animation.durationMillis
 }

@@ -129,6 +129,10 @@ class XmlDemoActivity : AppCompatActivity() {
         section(Accent.Coral, true, headerBooking, sliderBooking, R.drawable.ic_schedule, R.string.title_booking, R.string.type_blocked, R.string.desc_booking) {
             SliderReadouts.booking(it[0], it[1])
         }
+        sliderSalary.valueFormatter = SliderReadouts.money
+        section(Accent.Violet, true, headerSalary, sliderSalary, R.drawable.ic_flag, R.string.title_salary, R.string.type_markers, R.string.desc_salary) {
+            SliderReadouts.budget(it[0], it[1])
+        }
         sliderPriceInputs.valueFormatter = SliderReadouts.money
         section(Accent.Cobalt, true, headerPriceInputs, sliderPriceInputs, R.drawable.ic_payments, R.string.title_price_inputs, R.string.type_inputs, R.string.desc_price_inputs) {
             SliderReadouts.budget(it[0], it[1])

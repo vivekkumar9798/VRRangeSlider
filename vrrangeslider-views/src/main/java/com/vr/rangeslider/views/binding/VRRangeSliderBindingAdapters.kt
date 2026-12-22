@@ -6,6 +6,7 @@ import androidx.databinding.InverseBindingListener
 import androidx.databinding.adapters.ListenerUtil
 import com.vr.rangeslider.core.format.ValueFormatter
 import com.vr.rangeslider.core.model.RangeColorProvider
+import com.vr.rangeslider.core.model.SliderMarker
 import com.vr.rangeslider.core.model.SliderMode
 import com.vr.rangeslider.core.model.TooltipMode
 import com.vr.rangeslider.views.R
@@ -79,6 +80,12 @@ fun setHistogramValues(slider: VRRangeSlider, values: List<Float>?) {
 fun setBlockedRanges(slider: VRRangeSlider, ranges: List<ClosedFloatingPointRange<Float>>?) {
     val data = ranges.orEmpty()
     if (data != slider.blockedRanges) slider.blockedRanges = data
+}
+
+@BindingAdapter("vrs_markerList")
+fun setMarkers(slider: VRRangeSlider, markers: List<SliderMarker>?) {
+    val data = markers.orEmpty()
+    if (data != slider.markers) slider.markers = data
 }
 
 @BindingAdapter("vrs_rangeColorProvider")

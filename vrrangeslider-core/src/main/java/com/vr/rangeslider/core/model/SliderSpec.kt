@@ -19,6 +19,9 @@ data class SliderSpec(
     val scale: SliderScale = SliderScale.Linear,
     val rangeDraggable: Boolean = false,
     val blockedRanges: List<ClosedFloatingPointRange<Float>> = emptyList(),
+    val markers: List<SliderMarker> = emptyList(),
+    /** How close a dragged thumb must come to a marker, as a fraction of the track, to snap onto it. 0 turns it off. */
+    val markerSnap: Float = 0f,
 ) {
 
     init {
@@ -34,6 +37,7 @@ data class SliderSpec(
         require(maxSeparation == 0f || maxSeparation >= minSeparation) {
             "maxSeparation ($maxSeparation) must be at least minSeparation ($minSeparation)"
         }
+        require(markerSnap in 0f..1f) { "markerSnap must be between 0 and 1, was $markerSnap" }
     }
 
     private val sortedDiscrete: List<Float> =
@@ -43,6 +47,26 @@ data class SliderSpec(
     val blockedZones: List<ClosedFloatingPointRange<Float>> = mergeZones(blockedRanges, valueFrom, valueTo)
 
     val hasBlockedZones: Boolean get() = blockedZones.isNotEmpty()
+
+    /** [markers] that lie on the track, sorted by value. */
+    val trackMarkers: List<SliderMarker> = markers.filter { it.value in valueFrom..valueTo }.sortedBy { it.value }
+
+    /** The marker sitting exactly at [value], if any. */
+    fun markerAt(value: Float): SliderMarker? =
+        trackMarkers.firstOrNull { abs(it.value - value) <= EPSILON * maxOf(1f, abs(valueTo - valueFrom)) }
+
+    /**
+     * [value] pulled onto the nearest marker when it lies within [markerSnap] of it, measured along the
+     * track. Markers inside a blocked zone never pull.
+     */
+    fun magnet(value: Float): Float {
+        if (markerSnap <= 0f || trackMarkers.isEmpty()) return value
+        val at = fractionOf(value)
+        val nearest = trackMarkers
+            .filter { !isBlocked(it.value) }
+            .minByOrNull { abs(fractionOf(it.value) - at) } ?: return value
+        return if (abs(fractionOf(nearest.value) - at) <= markerSnap) nearest.value else value
+    }
 
     /** True when [value] lies inside a blocked zone. The zone edges themselves are free. */
     fun isBlocked(value: Float): Boolean = zoneAt(value) != null
@@ -219,6 +243,24 @@ data class SliderSpec(
         if (stepSize > 0f) return snap(value + sign * stepSize)
         if (scale == SliderScale.Linear) return snap(value + sign * span * continuousIncrementFraction)
         return snap(valueAt(fractionOf(value) + sign * continuousIncrementFraction))
+    }
+
+    /**
+     * One big step from [value] for Page Up and Page Down: a tenth of the track, rounded to whole steps.
+     * With a list of values it skips a tenth of the list, at least one entry.
+     */
+    fun pageFrom(value: Float, direction: Int, pageFraction: Float = 0.1f): Float {
+        val sign = if (direction >= 0) 1 else -1
+        if (sortedDiscrete.isNotEmpty()) {
+            val jump = maxOf(1, (sortedDiscrete.size * pageFraction).toInt())
+            val here = sortedDiscrete.indices.minBy { abs(sortedDiscrete[it] - value) }
+            return sortedDiscrete[(here + sign * jump).coerceIn(0, sortedDiscrete.lastIndex)]
+        }
+        if (stepSize > 0f) {
+            val steps = maxOf(1f, (span * pageFraction / stepSize).roundToLong().toFloat())
+            return snap(value + sign * steps * stepSize)
+        }
+        return stepFrom(value, direction, pageFraction)
     }
 
     /**

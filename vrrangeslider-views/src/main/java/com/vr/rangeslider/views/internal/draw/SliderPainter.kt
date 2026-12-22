@@ -56,6 +56,13 @@ internal class SliderPainter(private val slider: VRRangeSlider) {
         } else {
             0f
         }
+        val markers = spec.trackMarkers
+        val markerLabelHeight = if (markers.any { it.label != null }) {
+            text.textSize = markerLabelTextSize
+            if (isVertical) markers.maxOf { m -> m.label?.let(text::measureText) ?: 0f } else textHeight()
+        } else {
+            0f
+        }
         val activeHeight = activeTrackHeight ?: trackHeight
         SliderMetrics(
             thumbWidth = thumbWidth,
@@ -72,6 +79,9 @@ internal class SliderPainter(private val slider: VRRangeSlider) {
             histogramHeight = if (histogram.isNotEmpty()) histogramHeight else 0f,
             histogramMargin = histogramMargin,
             tooltipOverHistogram = isTooltipOverHistogram,
+            markerLabelHeight = markerLabelHeight,
+            markerLabelMargin = if (markerLabelHeight > 0f) markerLabelMargin else 0f,
+            markerReach = if (markers.isNotEmpty()) markerHeight / 2f else 0f,
         )
     }
 
@@ -115,6 +125,7 @@ internal class SliderPainter(private val slider: VRRangeSlider) {
         segments.forEachIndexed { index, segment -> drawSegment(canvas, g, index, segment, alpha) }
         drawBlockedZones(canvas, g, alpha)
         drawTicks(canvas, g, alpha)
+        drawMarkers(canvas, g, alpha)
         for (thumb in thumbIndices) drawThumb(canvas, thumb, g, alpha)
         drawTooltips(canvas, g, alpha)
     }
@@ -294,6 +305,43 @@ internal class SliderPainter(private val slider: VRRangeSlider) {
                     canvas.drawText(label, cx, g.tickLabelTop + baselineOffset, text)
                 }
             }
+        }
+    }
+
+    private fun VRRangeSlider.drawMarkers(canvas: Canvas, g: SliderGeometry, alpha: Float) {
+        val markers = spec.trackMarkers
+        if (markers.isEmpty()) return
+        val half = markerWidth / 2f
+        for (marker in markers) {
+            val x = g.xAt(spec.fractionOf(marker.value))
+            fill.color = fade(marker.color ?: markerColor, alpha)
+            rect.set(x - half, g.centerY - markerHeight / 2f, x + half, g.centerY + markerHeight / 2f)
+            canvas.drawRoundRect(rect, half, half, fill)
+        }
+        text.textSize = markerLabelTextSize
+        text.color = fade(markerLabelColor, alpha)
+        val baselineOffset = -text.fontMetrics.ascent
+        val fm = text.fontMetrics
+        var lastEnd = Float.NEGATIVE_INFINITY
+        val ordered = if (g.isRtl) markers.asReversed() else markers
+        for (marker in ordered) {
+            val label = marker.label ?: continue
+            val x = g.xAt(spec.fractionOf(marker.value))
+            if (g.isVertical) {
+                val along = x.coerceIn(g.contentStart + textHeight() / 2f, g.contentEnd - textHeight() / 2f)
+                text.textAlign = Paint.Align.LEFT
+                upright(canvas, g, along, g.markerLabelTop) {
+                    canvas.drawText(label, along, g.markerLabelTop - (fm.ascent + fm.descent) / 2f, text)
+                }
+                text.textAlign = Paint.Align.CENTER
+                continue
+            }
+            val width = text.measureText(label)
+            val cx = x.coerceIn(g.contentStart + width / 2f, g.contentEnd - width / 2f)
+            // Labels that would overlap the previous one are left out; the pin still shows.
+            if (cx - width / 2f < lastEnd) continue
+            canvas.drawText(label, cx, g.markerLabelTop + baselineOffset, text)
+            lastEnd = cx + width / 2f + markerLabelMargin
         }
     }
 

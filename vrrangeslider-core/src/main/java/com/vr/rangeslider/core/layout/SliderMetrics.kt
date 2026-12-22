@@ -21,12 +21,21 @@ data class SliderMetrics(
     val histogramMargin: Float = 0f,
     /** Lets the value bubble float over the histogram instead of reserving room above it. */
     val tooltipOverHistogram: Boolean = true,
+    /** Height of the marker labels under the track (their widest width on a vertical slider), or 0. */
+    val markerLabelHeight: Float = 0f,
+    val markerLabelMargin: Float = 0f,
+    /** How far a marker pin reaches past the track center on each side. */
+    val markerReach: Float = 0f,
 ) {
     val thumbHalfExtent: Float
         get() = max(max(thumbWidth * thumbPressedScale, haloRadius * 2f), touchTargetSize) / 2f
 
     val thumbBand: Float
-        get() = maxOf(thumbHeight * thumbPressedScale, haloRadius * 2f, trackHeight, touchTargetSize)
+        get() = maxOf(thumbHeight * thumbPressedScale, haloRadius * 2f, trackHeight, touchTargetSize, markerReach * 2f)
+
+    /** Room the marker labels take under everything else. */
+    val markerLabelBand: Float
+        get() = if (markerLabelHeight > 0f) markerLabelHeight + markerLabelMargin else 0f
 
     private val tickLabelBand: Float
         get() = if (tickLabelHeight > 0f) tickLabelHeight + tickLabelMargin else 0f
@@ -49,5 +58,5 @@ data class SliderMetrics(
 
     val contentHeight: Float
         get() = (if (tooltipOverlapsHistogram) max(tooltipBand, histogramExtra) else tooltipBand + histogramExtra) +
-            thumbBand + tickLabelBand
+            thumbBand + tickLabelBand + markerLabelBand
 }

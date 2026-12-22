@@ -64,6 +64,8 @@ import com.vr.rangeslider.compose.internal.layout.sliderMetrics
 import com.vr.rangeslider.compose.internal.state.SliderDrawState
 import com.vr.rangeslider.compose.style.VRSliderStyle
 import com.vr.rangeslider.core.engine.DragSession
+import com.vr.rangeslider.core.engine.SliderJump
+import com.vr.rangeslider.core.engine.jump
 import com.vr.rangeslider.core.engine.ThumbPicker
 import com.vr.rangeslider.core.layout.SliderGeometry
 import com.vr.rangeslider.core.model.SliderMode
@@ -166,10 +168,10 @@ internal fun SliderContent(
         currentOnFinished?.invoke()
     }
 
-    fun emit(next: List<Float>) {
+    fun emit(next: List<Float>, tick: Boolean = true) {
         if (next == currentValues) return
         currentOnChange(next)
-        if (currentStyle.hapticFeedback && currentSpec.isDiscrete) {
+        if (tick && currentStyle.hapticFeedback && currentSpec.isDiscrete) {
             haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
         }
     }
@@ -224,7 +226,14 @@ internal fun SliderContent(
                 val thumb = s.thumbIndex
                 if (!hadThumb && thumb != null) startTracking(thumb)
                 dragVisual = s.visual
-                if (changed) emit(s.values)
+                if (changed) emit(s.values, tick = false)
+                val st = currentStyle
+                when {
+                    st.hapticFeedback && st.limitHaptic && s.hitLimit -> haptics.performHapticFeedback(HapticFeedbackType.Reject)
+                    st.hapticFeedback && st.limitHaptic && s.hitMarker -> haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                    changed && st.hapticFeedback && currentSpec.isDiscrete ->
+                        haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+                }
             }
 
             if (pick.isOnThumb) {
@@ -322,6 +331,17 @@ internal fun SliderContent(
                         .onFocusChanged { if (it.isFocused) focusedThumbs += index else focusedThumbs -= index }
                         .onKeyEvent { event ->
                             if (!enabled || event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                            val jump = when (event.key) {
+                                Key.MoveHome -> SliderJump.Home
+                                Key.MoveEnd -> SliderJump.End
+                                Key.PageUp -> SliderJump.PageUp
+                                Key.PageDown -> SliderJump.PageDown
+                                else -> null
+                            }
+                            if (jump != null) {
+                                adjustTo(currentSpec.jump(currentValues, index, jump, wholeRange = event.isShiftPressed))
+                                return@onKeyEvent true
+                            }
                             val direction = when (event.key) {
                                 Key.DirectionRight -> if (isRtl) -1 else 1
                                 Key.DirectionLeft -> if (isRtl) 1 else -1

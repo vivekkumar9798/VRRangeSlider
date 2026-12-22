@@ -17,9 +17,9 @@
 | `VRRangeInputs` | Min and max text boxes that follow a range slider |
 | `AutoMoveEffect` | Moves values over time |
 
-Styling goes through `VRSliderDefaults`: `style()`, `track()`, `thumb()`, `tooltip()`, `ticks()`, `histogram()`, `circular()`, `trimmer()` and `inputs()`.
+Styling goes through `VRSliderDefaults`: `style()`, `track()`, `thumb()`, `tooltip()`, `ticks()`, `histogram()`, `markers()`, `circular()`, `trimmer()` and `inputs()`.
 
-`VRSlider`, `VRRangeSlider` and `VRMultiRangeSlider` take `scale` and `blockedRanges`; the range sliders also take `maxSeparation` and `rangeDraggable`.
+`VRSlider`, `VRRangeSlider` and `VRMultiRangeSlider` take `scale`, `blockedRanges`, `markers` and `markerSnap`; the range sliders also take `maxSeparation` and `rangeDraggable`.
 
 ```kotlin
 VRDualSlider(

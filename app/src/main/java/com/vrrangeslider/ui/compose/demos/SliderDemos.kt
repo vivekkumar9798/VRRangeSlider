@@ -124,6 +124,7 @@ object SliderDemos {
         { StayDemo() },
         { FileSizeDemo() },
         { BookingDemo() },
+        { SalaryDemo() },
         { PriceInputsDemo() },
         { VideoTrimDemo() },
         { VoiceTrimDemo() },
@@ -1180,6 +1181,35 @@ private fun BookingDemo() {
             onTrackingStop = drag.onThumbStop,
             style = showcaseStyle(primary = ShowcaseColors.Coral, tooltipMode = TooltipMode.WhileDragging) {
                 formatter = SliderReadouts.time
+            },
+        )
+    }
+}
+
+@Composable
+private fun SalaryDemo() {
+    var values by rememberSaveable { mutableStateOf(listOf(70000f, 120000f)) }
+    SliderSection(
+        accent = Accent.Violet,
+        icon = R.drawable.ic_flag,
+        stringResource(R.string.title_salary),
+        stringResource(R.string.type_markers),
+        stringResource(R.string.desc_salary),
+        SliderReadouts.budget(values[0], values[1]),
+    ) { drag ->
+        VRRangeSlider(
+            value = values[0]..values[1],
+            onValueChange = { values = listOf(it.start, it.endInclusive) },
+            valueRange = 30000f..200000f,
+            stepSize = 1000f,
+            minSeparation = 5000f,
+            markers = SliderReadouts.salaryMarkers,
+            markerSnap = 0.03f,
+            contentDescription = stringResource(R.string.title_salary),
+            onTrackingStart = drag.onThumbStart,
+            onTrackingStop = drag.onThumbStop,
+            style = showcaseStyle(primary = ShowcaseColors.Violet, tooltipMode = TooltipMode.WhileDragging) {
+                formatter = SliderReadouts.money
             },
         )
     }

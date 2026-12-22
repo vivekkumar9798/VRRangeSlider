@@ -45,6 +45,8 @@ import androidx.compose.ui.unit.dp
 import com.vr.rangeslider.compose.internal.draw.drawCircularSlider
 import com.vr.rangeslider.compose.style.VRCircularStyle
 import com.vr.rangeslider.core.engine.DragSession
+import com.vr.rangeslider.core.engine.SliderJump
+import com.vr.rangeslider.core.engine.jump
 import com.vr.rangeslider.core.engine.ThumbPicker
 import com.vr.rangeslider.core.layout.CircularGeometry
 import com.vr.rangeslider.core.model.SliderSpec
@@ -123,13 +125,14 @@ internal fun CircularContent(
         if (currentStyle.hapticFeedback && currentSpec.isDiscrete) haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
     }
 
-    fun adjust(thumb: Int, target: Float): Boolean {
-        val next = currentSpec.moveThumb(currentValues, thumb, target)
+    fun adjustTo(next: List<Float>): Boolean {
         if (next == currentValues) return false
         emit(next)
         currentOnFinished?.invoke()
         return true
     }
+
+    fun adjust(thumb: Int, target: Float): Boolean = adjustTo(currentSpec.moveThumb(currentValues, thumb, target))
 
     val gestures = Modifier.pointerInput(enabled) {
         if (!enabled) return@pointerInput
@@ -247,6 +250,17 @@ internal fun CircularContent(
                         .onFocusChanged { if (it.isFocused) focusedThumbs += index else focusedThumbs -= index }
                         .onKeyEvent { event ->
                             if (!enabled || event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                            val jump = when (event.key) {
+                                Key.MoveHome -> SliderJump.Home
+                                Key.MoveEnd -> SliderJump.End
+                                Key.PageUp -> SliderJump.PageUp
+                                Key.PageDown -> SliderJump.PageDown
+                                else -> null
+                            }
+                            if (jump != null) {
+                                adjustTo(currentSpec.jump(currentValues, index, jump))
+                                return@onKeyEvent true
+                            }
                             val direction = when (event.key) {
                                 Key.DirectionRight, Key.DirectionUp, Key.Plus, Key.Equals -> 1
                                 Key.DirectionLeft, Key.DirectionDown, Key.Minus -> -1
