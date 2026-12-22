@@ -19,6 +19,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.chip.Chip
 import com.vr.rangeslider.core.animation.SliderAnimation
 import com.vr.rangeslider.core.color.SliderGradient
+import com.vr.rangeslider.core.format.RangeLabelFormatter
 import com.vr.rangeslider.core.image.ThumbImageCropper
 import com.vr.rangeslider.core.model.RangeColorProvider
 import com.vr.rangeslider.views.VRCircularRangeSlider
@@ -133,6 +134,11 @@ class XmlDemoActivity : AppCompatActivity() {
         section(Accent.Violet, true, headerSalary, sliderSalary, R.drawable.ic_flag, R.string.title_salary, R.string.type_markers, R.string.desc_salary) {
             SliderReadouts.budget(it[0], it[1])
         }
+        sliderSalary.rangeLabelFormatter = RangeLabelFormatter.width(SliderReadouts.money)
+        headerThermostat.bind(Accent.Coral, R.drawable.ic_light_mode, R.string.title_thermostat, R.string.type_dial_markers, R.string.desc_thermostat)
+        dialThermostat.valueFormatter = SliderReadouts.celsius
+        headerThermostat.showReadout(SliderReadouts.thermostat(dialThermostat.value), false)
+        dialThermostat.doOnValuesChanged { values, fromUser -> headerThermostat.showReadout(SliderReadouts.thermostat(values[0]), !fromUser) }
         sliderPriceInputs.valueFormatter = SliderReadouts.money
         section(Accent.Cobalt, true, headerPriceInputs, sliderPriceInputs, R.drawable.ic_payments, R.string.title_price_inputs, R.string.type_inputs, R.string.desc_price_inputs) {
             SliderReadouts.budget(it[0], it[1])

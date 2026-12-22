@@ -40,6 +40,7 @@ import com.vr.rangeslider.core.engine.SliderJump
 import com.vr.rangeslider.core.engine.jump
 import com.vr.rangeslider.core.engine.ThumbPick
 import com.vr.rangeslider.core.engine.ThumbPicker
+import com.vr.rangeslider.core.format.RangeLabelFormatter
 import com.vr.rangeslider.core.format.ValueFormatter
 import com.vr.rangeslider.core.layout.SliderGeometry
 import com.vr.rangeslider.core.model.GradientSpan
@@ -364,6 +365,19 @@ class VRRangeSlider(
 
     @get:Px var markerLabelMargin: Float by style(dp(4f), layout = true)
 
+    /**
+     * Text under the middle of each range, such as its length. Null, the default, hides it. Try
+     * [RangeLabelFormatter.minutes] for times or [RangeLabelFormatter.width] with a value formatter.
+     */
+    var rangeLabelFormatter: RangeLabelFormatter? by style(null, layout = true)
+
+    /** Color of the range label. 0, the default, uses the active track color. */
+    @get:ColorInt var rangeLabelColor: Int by style(0)
+
+    @get:Px var rangeLabelTextSize: Float by style(sp(12f), layout = true)
+
+    @get:Px var rangeLabelMargin: Float by style(dp(6f), layout = true)
+
     /** When true (the default) a drag that runs into a limit, or lands on a marker, gives a short vibration. */
     var isLimitHapticOn: Boolean = true
 
@@ -643,6 +657,9 @@ class VRRangeSlider(
         markerHeight = a.getDimension(R.styleable.VrsRangeSlider_vrs_markerHeight, markerHeight)
         markerLabelTextSize = a.getDimension(R.styleable.VrsRangeSlider_vrs_markerLabelTextSize, markerLabelTextSize)
         markerLabelMargin = a.getDimension(R.styleable.VrsRangeSlider_vrs_markerLabelMargin, markerLabelMargin)
+        rangeLabelColor = a.getColor(R.styleable.VrsRangeSlider_vrs_rangeLabelColor, rangeLabelColor)
+        rangeLabelTextSize = a.getDimension(R.styleable.VrsRangeSlider_vrs_rangeLabelTextSize, rangeLabelTextSize)
+        rangeLabelMargin = a.getDimension(R.styleable.VrsRangeSlider_vrs_rangeLabelMargin, rangeLabelMargin)
 
         thumbShape = ThumbShape.entries[a.getInt(R.styleable.VrsRangeSlider_vrs_thumbShape, 0)]
         thumbWidth = a.getDimension(R.styleable.VrsRangeSlider_vrs_thumbWidth, thumbWidth)
@@ -691,6 +708,12 @@ class VRRangeSlider(
         a.getString(R.styleable.VrsRangeSlider_vrs_labelPrefix)?.let { formatter = formatter.withPrefix(it) }
         a.getString(R.styleable.VrsRangeSlider_vrs_labelSuffix)?.let { formatter = formatter.withSuffix(it) }
         valueFormatter = formatter
+        rangeLabelFormatter = when (a.getInt(R.styleable.VrsRangeSlider_vrs_rangeLabel, 0)) {
+            1 -> RangeLabelFormatter.width(formatter)
+            2 -> RangeLabelFormatter.minutes()
+            3 -> RangeLabelFormatter.seconds()
+            else -> null
+        }
 
         val fontId = a.getResourceId(R.styleable.VrsRangeSlider_vrs_fontFamily, 0)
         if (fontId != 0 && !isInEditMode) typeface = ResourcesCompat.getFont(context, fontId)

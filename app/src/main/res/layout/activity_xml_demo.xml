@@ -877,6 +877,7 @@
                         app:vrs_endValue="750"
                         app:vrs_minSeparation="30"
                         app:vrs_rangeDraggable="true"
+                        app:vrs_rangeLabel="minutes"
                         app:vrs_startValue="690"
                         app:vrs_stepSize="15"
                         app:vrs_valueFrom="480"
@@ -913,6 +914,44 @@
                         app:vrs_stepSize="1000"
                         app:vrs_valueFrom="30000"
                         app:vrs_valueTo="200000" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerThermostat"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRCircularRangeSlider
+                        android:id="@+id/dialThermostat"
+                        android:layout_width="match_parent"
+                        android:layout_height="230dp"
+                        android:layout_marginTop="8dp"
+                        android:contentDescription="@string/title_thermostat"
+                        app:vrs_activeTrackCenterColor="@color/marigold"
+                        app:vrs_activeTrackEndColor="@color/coral"
+                        app:vrs_activeTrackStartColor="@color/sky"
+                        app:vrs_centerTextSize="24sp"
+                        app:vrs_markerHeight="22dp"
+                        app:vrs_markerLabels="@array/thermostat_marker_labels"
+                        app:vrs_markerSnap="0.04"
+                        app:vrs_markers="@array/thermostat_markers"
+                        app:vrs_mode="single"
+                        app:vrs_stepSize="0.5"
+                        app:vrs_thumbStrokeColor="@color/coral"
+                        app:vrs_value="19.5"
+                        app:vrs_valueFrom="10"
+                        app:vrs_valueTo="30" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

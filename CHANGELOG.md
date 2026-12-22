@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Range label: text under the middle of each range, such as its length. `vrs_rangeLabel` (`width`, `minutes`, `seconds`) and `rangeLabelFormatter` in Views, `VRSliderDefaults.rangeLabel()` in Compose. `RangeLabelFormatter.width()`, `minutes()` and `seconds()` cover common cases.
+- Circular sliders get markers and limit haptics: pins across the ring with labels just inside it, snapping with `markerSnap`, and a buzz at a limit or on a marker. `VRCircularRangeSlider.markers`, `vrs_markers` and `markers`/`markerSnap` on `VRCircularSlider` and `VRCircularRangeSlider`.
+- Six new GIFs in the README gallery: histogram, blocked zones with the range label, markers, dial markers, input boxes and the trimmer.
+
 ## 1.2.0
 
 ### Added

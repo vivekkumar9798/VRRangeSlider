@@ -18,6 +18,8 @@ data class VRSliderStyle(
     val markers: VRMarkerStyle = VRSliderDefaults.markers(),
     /** When true (the default) a drag that runs into a limit, or lands on a marker, gives a short vibration. */
     val limitHaptic: Boolean = true,
+    /** The label under the middle of each range, or null to hide it. See [VRSliderDefaults.rangeLabel]. */
+    val rangeLabel: VRRangeLabelStyle? = null,
 ) {
     val resolvedDurationMillis: Int get() = animationDurationMillis ?: animation.durationMillis
 }

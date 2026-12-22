@@ -71,6 +71,15 @@
         <attr name="vrs_markerLabelTextSize" format="dimension" />
         <attr name="vrs_markerLabelMargin" format="dimension" />
         <attr name="vrs_limitHaptic" format="boolean" />
+        <attr name="vrs_rangeLabel" format="enum">
+            <enum name="none" value="0" />
+            <enum name="width" value="1" />
+            <enum name="minutes" value="2" />
+            <enum name="seconds" value="3" />
+        </attr>
+        <attr name="vrs_rangeLabelColor" format="color" />
+        <attr name="vrs_rangeLabelTextSize" format="dimension" />
+        <attr name="vrs_rangeLabelMargin" format="dimension" />
         <attr name="vrs_thumbCollision" format="enum">
             <enum name="block" value="0" />
             <enum name="push" value="1" />
@@ -224,6 +233,16 @@
         <attr name="vrs_fontFamily" />
         <attr name="vrs_haloColor" />
         <attr name="vrs_hapticFeedback" />
+        <attr name="vrs_limitHaptic" />
+        <attr name="vrs_markers" />
+        <attr name="vrs_markerLabels" />
+        <attr name="vrs_markerSnap" />
+        <attr name="vrs_markerColor" />
+        <attr name="vrs_markerLabelColor" />
+        <attr name="vrs_markerWidth" />
+        <attr name="vrs_markerHeight" />
+        <attr name="vrs_markerLabelTextSize" />
+        <attr name="vrs_markerLabelMargin" />
         <attr name="vrs_highlightActiveRange" />
         <attr name="vrs_labelFormat" />
         <attr name="vrs_labelPrefix" />

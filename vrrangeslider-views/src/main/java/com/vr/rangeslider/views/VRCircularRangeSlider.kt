@@ -40,6 +40,7 @@ import com.vr.rangeslider.core.format.ValueFormatter
 import com.vr.rangeslider.core.layout.CircularGeometry
 import com.vr.rangeslider.core.model.CircularDirection
 import com.vr.rangeslider.core.model.RangeColorProvider
+import com.vr.rangeslider.core.model.SliderMarker
 import com.vr.rangeslider.core.model.SliderMode
 import com.vr.rangeslider.core.model.SliderSpec
 import com.vr.rangeslider.core.model.SnapMode
@@ -86,6 +87,20 @@ class VRCircularRangeSlider(
 
     var values: List<Float> = spec.defaultValues()
         private set
+
+    /** Pins across the ring, such as "Bedtime", with an optional label just inside it. */
+    var markers: List<SliderMarker>
+        get() = spec.markers
+        set(value) {
+            spec = spec.copy(markers = value)
+        }
+
+    /** How close a dragged thumb must come to a marker to snap onto it, as a fraction of the ring. 0 turns it off. */
+    var markerSnap: Float
+        get() = spec.markerSnap
+        set(value) {
+            spec = spec.copy(markerSnap = value.coerceIn(0f, 1f))
+        }
 
     var mode: SliderMode
         get() = spec.mode
@@ -237,6 +252,19 @@ class VRCircularRangeSlider(
 
     @get:Px var tickSize: Float by style(dp(4f))
 
+    @get:ColorInt var markerColor: Int by style(DEFAULT_MARKER)
+
+    @get:ColorInt var markerLabelColor: Int by style(DEFAULT_CAPTION)
+
+    @get:Px var markerWidth: Float by style(dp(2f))
+
+    /** Full length of a marker pin across the ring. */
+    @get:Px var markerHeight: Float by style(dp(20f))
+
+    @get:Px var markerLabelTextSize: Float by style(sp(11f))
+
+    @get:Px var markerLabelMargin: Float by style(dp(6f))
+
     @get:Px var thumbSize: Float by style(dp(26f))
 
     @get:ColorInt var thumbColor: Int by style(Color.WHITE)
@@ -318,6 +346,9 @@ class VRCircularRangeSlider(
     var typeface: Typeface? by style(null)
 
     var isHapticFeedbackOn: Boolean = true
+
+    /** When true (the default) a drag that runs into a limit, or lands on a marker, gives a short vibration. */
+    var isLimitHapticOn: Boolean = true
 
     var sliderAnimation: SliderAnimation = SliderAnimation.Smooth
         set(value) {
@@ -460,6 +491,13 @@ class VRCircularRangeSlider(
         val fontId = a.getResourceId(R.styleable.VrsCircularRangeSlider_vrs_fontFamily, 0)
         if (fontId != 0 && !isInEditMode) typeface = ResourcesCompat.getFont(context, fontId)
         isHapticFeedbackOn = a.getBoolean(R.styleable.VrsCircularRangeSlider_vrs_hapticFeedback, true)
+        isLimitHapticOn = a.getBoolean(R.styleable.VrsCircularRangeSlider_vrs_limitHaptic, true)
+        markerColor = a.getColor(R.styleable.VrsCircularRangeSlider_vrs_markerColor, markerColor)
+        markerLabelColor = a.getColor(R.styleable.VrsCircularRangeSlider_vrs_markerLabelColor, markerLabelColor)
+        markerWidth = a.getDimension(R.styleable.VrsCircularRangeSlider_vrs_markerWidth, markerWidth)
+        markerHeight = a.getDimension(R.styleable.VrsCircularRangeSlider_vrs_markerHeight, markerHeight)
+        markerLabelTextSize = a.getDimension(R.styleable.VrsCircularRangeSlider_vrs_markerLabelTextSize, markerLabelTextSize)
+        markerLabelMargin = a.getDimension(R.styleable.VrsCircularRangeSlider_vrs_markerLabelMargin, markerLabelMargin)
         sliderAnimation = SliderAnimation.entries[a.getInt(R.styleable.VrsCircularRangeSlider_vrs_animation, SliderAnimation.Smooth.ordinal)]
         if (a.hasValue(R.styleable.VrsCircularRangeSlider_vrs_animationDuration)) {
             animationDuration = a.getInt(R.styleable.VrsCircularRangeSlider_vrs_animationDuration, 0).toLong()
@@ -482,6 +520,8 @@ class VRCircularRangeSlider(
             minSeparation = a.getFloat(R.styleable.VrsCircularRangeSlider_vrs_minSeparation, 0f),
             collision = ThumbCollision.entries[a.getInt(R.styleable.VrsCircularRangeSlider_vrs_thumbCollision, 0)],
             snapMode = SnapMode.entries[a.getInt(R.styleable.VrsCircularRangeSlider_vrs_snapMode, 0)],
+            markers = readMarkers(a),
+            markerSnap = a.getFloat(R.styleable.VrsCircularRangeSlider_vrs_markerSnap, 0f).coerceIn(0f, 1f),
             anchorValue = if (a.hasValue(R.styleable.VrsCircularRangeSlider_vrs_anchorValue)) {
                 a.getFloat(R.styleable.VrsCircularRangeSlider_vrs_anchorValue, 0f)
             } else {
@@ -617,9 +657,11 @@ class VRCircularRangeSlider(
         val thumb = active.thumbIndex
         if (!hadThumb && thumb != null) startTracking(thumb)
         visual = active.visual
-        if (changed) {
-            commitValues(active.values, fromUser = true)
-            tick()
+        if (changed) commitValues(active.values, fromUser = true)
+        when {
+            active.hitLimit && isLimitHapticOn -> buzz(limit = true)
+            active.hitMarker && isLimitHapticOn -> buzz(limit = false)
+            changed -> tick()
         }
         invalidate()
     }
@@ -649,6 +691,25 @@ class VRCircularRangeSlider(
     private fun stopTracking(thumb: Int) {
         animatePress(thumb, 0f)
         touchListeners.toList().forEach { it.onStopTracking(this, thumb) }
+    }
+
+    private fun buzz(limit: Boolean) {
+        if (!isHapticFeedbackOn) return
+        val feedback = when {
+            Build.VERSION.SDK_INT >= 30 -> if (limit) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.CONFIRM
+            limit -> HapticFeedbackConstants.LONG_PRESS
+            else -> HapticFeedbackConstants.VIRTUAL_KEY
+        }
+        performHapticFeedback(feedback)
+    }
+
+    private fun readMarkers(a: TypedArray): List<SliderMarker> {
+        val id = a.getResourceId(R.styleable.VrsCircularRangeSlider_vrs_markers, 0)
+        if (id == 0) return emptyList()
+        val labels = a.getTextArray(R.styleable.VrsCircularRangeSlider_vrs_markerLabels)
+        return readFloats(id).mapIndexed { index, value ->
+            SliderMarker(value, labels?.getOrNull(index)?.toString()?.takeIf { it.isNotEmpty() })
+        }
     }
 
     private fun tick() {
@@ -843,6 +904,7 @@ class VRCircularRangeSlider(
         private const val DEFAULT_PRIMARY = 0xFF2747E8.toInt()
         private const val DEFAULT_TEXT = 0xFF141B2D.toInt()
         private const val DEFAULT_CAPTION = 0xFF66708A.toInt()
+        private const val DEFAULT_MARKER = 0xFF334155.toInt()
         private const val DEFAULT_START_ANGLE = 135f
         private const val DEFAULT_SWEEP_ANGLE = 270f
         private const val DEFAULT_SIZE_DP = 240f

@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.vr.rangeslider.core.animation.SliderAnimation
 import com.vr.rangeslider.core.format.ValueFormatter
 import com.vr.rangeslider.core.model.CircularDirection
@@ -48,6 +49,10 @@ data class VRCircularStyle(
     val hapticFeedback: Boolean,
     val animation: SliderAnimation,
     val animationDurationMillis: Int?,
+    /** Pins across the ring and their labels just inside it. */
+    val markers: VRMarkerStyle = VRSliderDefaults.markers(height = 20.dp, labelMargin = 6.dp),
+    /** When true (the default) a drag that runs into a limit, or lands on a marker, gives a short vibration. */
+    val limitHaptic: Boolean = true,
 ) {
     val resolvedDurationMillis: Int get() = animationDurationMillis ?: animation.durationMillis
 

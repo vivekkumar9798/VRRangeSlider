@@ -62,6 +62,9 @@
 | `vrs_markerColor` / `vrs_markerLabelColor` | color | Pin and label colors |
 | `vrs_markerWidth` / `vrs_markerHeight` | dimension | Pin thickness and length |
 | `vrs_markerLabelTextSize` / `vrs_markerLabelMargin` | dimension | Label size and gap under the track |
+| `vrs_rangeLabel` | `none` `width` `minutes` `seconds` | Text under the middle of each range |
+| `vrs_rangeLabelColor` | color | Range label color (defaults to the range color) |
+| `vrs_rangeLabelTextSize` / `vrs_rangeLabelMargin` | dimension | Range label size and gap |
 </details>
 
 <details>

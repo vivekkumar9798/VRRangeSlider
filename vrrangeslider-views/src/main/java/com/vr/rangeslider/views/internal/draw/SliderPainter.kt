@@ -63,6 +63,12 @@ internal class SliderPainter(private val slider: VRRangeSlider) {
         } else {
             0f
         }
+        val rangeLabelHeight = if (rangeLabelFormatter != null && spec.mode == SliderMode.Range) {
+            text.textSize = rangeLabelTextSize
+            if (isVertical) widestRangeLabel() else textHeight()
+        } else {
+            0f
+        }
         val activeHeight = activeTrackHeight ?: trackHeight
         SliderMetrics(
             thumbWidth = thumbWidth,
@@ -82,6 +88,8 @@ internal class SliderPainter(private val slider: VRRangeSlider) {
             markerLabelHeight = markerLabelHeight,
             markerLabelMargin = if (markerLabelHeight > 0f) markerLabelMargin else 0f,
             markerReach = if (markers.isNotEmpty()) markerHeight / 2f else 0f,
+            rangeLabelHeight = rangeLabelHeight,
+            rangeLabelMargin = if (rangeLabelHeight > 0f) rangeLabelMargin else 0f,
         )
     }
 
@@ -93,6 +101,11 @@ internal class SliderPainter(private val slider: VRRangeSlider) {
             addAll(spec.tickValues())
         }
         return samples.maxOf { bubbleWidth(valueFormatter.format(it)) }
+    }
+
+    private fun VRRangeSlider.widestRangeLabel(): Float {
+        val formatter = rangeLabelFormatter ?: return 0f
+        return maxOf(text.measureText(formatter.format(spec.valueFrom, spec.valueTo)), text.measureText(formatter.format(0f, 0f)))
     }
 
     private fun VRRangeSlider.widestTickLabel(): Float {
@@ -126,6 +139,7 @@ internal class SliderPainter(private val slider: VRRangeSlider) {
         drawBlockedZones(canvas, g, alpha)
         drawTicks(canvas, g, alpha)
         drawMarkers(canvas, g, alpha)
+        drawRangeLabels(canvas, g, alpha)
         for (thumb in thumbIndices) drawThumb(canvas, thumb, g, alpha)
         drawTooltips(canvas, g, alpha)
     }
@@ -342,6 +356,32 @@ internal class SliderPainter(private val slider: VRRangeSlider) {
             if (cx - width / 2f < lastEnd) continue
             canvas.drawText(label, cx, g.markerLabelTop + baselineOffset, text)
             lastEnd = cx + width / 2f + markerLabelMargin
+        }
+    }
+
+    private fun VRRangeSlider.drawRangeLabels(canvas: Canvas, g: SliderGeometry, alpha: Float) {
+        val formatter = rangeLabelFormatter ?: return
+        if (spec.mode != SliderMode.Range) return
+        text.textSize = rangeLabelTextSize
+        val fm = text.fontMetrics
+        val shownValues = values
+        visual.chunked(2).forEachIndexed { index, pair ->
+            if (pair.size < 2) return@forEachIndexed
+            val label = formatter.format(shownValues.getOrElse(index * 2) { pair[0] }, shownValues.getOrElse(index * 2 + 1) { pair[1] })
+            val x = (g.xAt(spec.fractionOf(pair[0])) + g.xAt(spec.fractionOf(pair[1]))) / 2f
+            text.color = fade(if (rangeLabelColor != 0) rangeLabelColor else rangeColor(index, pair[0], pair[1]) ?: activeTrackColor, alpha)
+            if (g.isVertical) {
+                val along = x.coerceIn(g.contentStart + textHeight() / 2f, g.contentEnd - textHeight() / 2f)
+                text.textAlign = Paint.Align.LEFT
+                upright(canvas, g, along, g.rangeLabelTop) {
+                    canvas.drawText(label, along, g.rangeLabelTop - (fm.ascent + fm.descent) / 2f, text)
+                }
+                text.textAlign = Paint.Align.CENTER
+            } else {
+                val half = text.measureText(label) / 2f
+                val cx = x.coerceIn(g.contentStart + half, g.contentEnd - half)
+                canvas.drawText(label, cx, g.rangeLabelTop - fm.ascent, text)
+            }
         }
     }
 

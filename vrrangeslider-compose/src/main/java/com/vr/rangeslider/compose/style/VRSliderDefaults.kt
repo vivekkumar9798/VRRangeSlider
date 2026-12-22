@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vr.rangeslider.core.animation.SliderAnimation
+import com.vr.rangeslider.core.format.RangeLabelFormatter
 import com.vr.rangeslider.core.format.ValueFormatter
 import com.vr.rangeslider.core.model.GradientSpan
 import com.vr.rangeslider.core.model.CircularDirection
@@ -166,10 +167,21 @@ object VRSliderDefaults {
         histogram: VRHistogramStyle? = null,
         markers: VRMarkerStyle = markers(),
         limitHaptic: Boolean = true,
+        rangeLabel: VRRangeLabelStyle? = null,
     ) = VRSliderStyle(
         track, thumb, tooltip, ticks, valueFormatter, hapticFeedback, animation, animationDurationMillis, histogram,
-        markers, limitHaptic,
+        markers, limitHaptic, rangeLabel,
     )
+
+    /**
+     * The label under the middle of each range. Pass it to [style] as `rangeLabel`. The text takes the
+     * range's color unless [textStyle] sets one.
+     */
+    fun rangeLabel(
+        formatter: RangeLabelFormatter = RangeLabelFormatter.width(),
+        textStyle: TextStyle = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
+        margin: Dp = 6.dp,
+    ) = VRRangeLabelStyle(formatter, textStyle, margin)
 
     /** Style for the marker pins on the track and their labels. */
     fun markers(
@@ -287,6 +299,8 @@ object VRSliderDefaults {
         hapticFeedback: Boolean = true,
         animation: SliderAnimation = SliderAnimation.Smooth,
         animationDurationMillis: Int? = null,
+        markers: VRMarkerStyle = markers(height = 20.dp, labelMargin = 6.dp),
+        limitHaptic: Boolean = true,
     ) = VRCircularStyle(
         startAngle = startAngle,
         sweepAngle = sweepAngle,
@@ -324,5 +338,7 @@ object VRSliderDefaults {
         hapticFeedback = hapticFeedback,
         animation = animation,
         animationDurationMillis = animationDurationMillis,
+        markers = markers,
+        limitHaptic = limitHaptic,
     )
 }
