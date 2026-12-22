@@ -1,7 +1,7 @@
 apply(plugin = "maven-publish")
 
 group = providers.gradleProperty("vrsGroup").getOrElse("com.vr")
-version = providers.gradleProperty("vrsVersion").getOrElse("1.0.1")
+version = providers.gradleProperty("vrsVersion").getOrElse("1.1.0")
 
 val moduleDescription = providers.gradleProperty("vrsDescription")
     .orElse(provider { project.description ?: "VRRangeSlider" })
