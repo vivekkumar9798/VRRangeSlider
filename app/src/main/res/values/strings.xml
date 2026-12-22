@@ -123,10 +123,13 @@
     <string name="desc_stay">Book up to 14 nights at once. Drag the range to shift your dates.</string>
     <string name="title_booking">Meeting room</string>
     <string name="type_blocked">Blocked zones</string>
-    <string name="desc_booking">Striped slots are already booked. Your booking stops at them and never covers one.</string>
+    <string name="desc_booking">Striped slots are already booked. Your booking stops at them and never covers one. The length shows under the range.</string>
     <string name="title_salary">Salary range</string>
     <string name="type_markers">Markers</string>
     <string name="desc_salary">Pins mark the market. Drag close to one and the thumb snaps onto it with a light buzz; hitting a limit gives a firmer one. On a keyboard, Home, End and Page keys jump.</string>
+    <string name="title_thermostat">Thermostat</string>
+    <string name="type_dial_markers">Dial markers</string>
+    <string name="desc_thermostat">Markers work on dials too. Turn near Eco or Comfort and the thumb settles on it.</string>
     <string name="title_price_inputs">Price boxes</string>
     <string name="type_inputs">Input boxes</string>
     <string name="desc_price_inputs">Drag the slider or type a price. Typed prices snap to $10 and stay in order.</string>

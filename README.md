@@ -102,6 +102,8 @@ implementation(libs.vrrangeslider.compose)
 <tr><td align="center" width="25%"><img src="docs/media/09-range-colors.gif" width="200" alt="Color follows the range" /><br/><sub><b>Color follows the range</b></sub></td><td align="center" width="25%"><img src="docs/media/10-animation-presets.gif" width="200" alt="Animation presets" /><br/><sub><b>Animation presets</b></sub></td><td align="center" width="25%"><img src="docs/media/11-thumb-shapes.gif" width="200" alt="Square and diamond thumbs" /><br/><sub><b>Square and diamond thumbs</b></sub></td><td align="center" width="25%"><img src="docs/media/12-range-images.gif" width="200" alt="Your image inside the range" /><br/><sub><b>Your image inside the range</b></sub></td></tr>
 <tr><td align="center" width="25%"><img src="docs/media/13-circular.gif" width="200" alt="Circular dial and gauge" /><br/><sub><b>Circular dial and gauge</b></sub></td><td align="center" width="25%"><img src="docs/media/14-photo-thumbs.gif" width="200" alt="Photo thumbs" /><br/><sub><b>Photo thumbs</b></sub></td><td align="center" width="25%"><img src="docs/media/15-dual.gif" width="200" alt="Dual, thumbs pass each other" /><br/><sub><b>Dual, thumbs pass each other</b></sub></td><td align="center" width="25%"><img src="docs/media/16-auto-move.gif" width="200" alt="Auto move" /><br/><sub><b>Auto move</b></sub></td></tr>
 <tr><td align="center" width="25%"><img src="docs/media/17-gradient-presets.gif" width="200" alt="Gradient presets" /><br/><sub><b>Gradient presets</b></sub></td><td align="center" width="25%"><img src="docs/media/18-vertical.gif" width="200" alt="Vertical" /><br/><sub><b>Vertical</b></sub></td><td align="center" width="25%"><img src="docs/media/19-disabled.png" width="200" alt="Disabled state" /><br/><sub><b>Disabled state</b></sub></td></tr>
+<tr><td align="center" width="25%"><img src="docs/media/20-histogram.gif" width="200" alt="Histogram, drag the range" /><br/><sub><b>Histogram, drag the range</b></sub></td><td align="center" width="25%"><img src="docs/media/21-blocked-zones.gif" width="200" alt="Blocked zones, range label" /><br/><sub><b>Blocked zones, range label</b></sub></td><td align="center" width="25%"><img src="docs/media/22-markers.gif" width="200" alt="Markers that snap" /><br/><sub><b>Markers that snap</b></sub></td><td align="center" width="25%"><img src="docs/media/23-dial-markers.gif" width="200" alt="Markers on a dial" /><br/><sub><b>Markers on a dial</b></sub></td></tr>
+<tr><td align="center" width="25%"><img src="docs/media/24-input-boxes.gif" width="200" alt="Input boxes" /><br/><sub><b>Input boxes</b></sub></td><td align="center" width="25%"><img src="docs/media/25-trimmer.gif" width="200" alt="Video and audio trimmer" /><br/><sub><b>Video and audio trimmer</b></sub></td></tr>
 </table>
 </div>
 
@@ -130,6 +132,7 @@ implementation(libs.vrrangeslider.compose)
 | Type exact numbers as well as drag | [Input boxes](docs/FEATURES.md#input-boxes) |
 | Cut a part of a video or voice note | [Trimmer](docs/FEATURES.md#trimmer) |
 | Show reference points like "Average" | [Markers](docs/FEATURES.md#markers) |
+| Show how long the range is | [Range label](docs/FEATURES.md#range-label) |
 
 <br/>
 

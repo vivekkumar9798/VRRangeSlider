@@ -52,6 +52,20 @@
         <item>Top 10%</item>
     </string-array>
 
+    <array name="thermostat_markers">
+        <item>16</item>
+        <item>19</item>
+        <item>22</item>
+        <item>26</item>
+    </array>
+
+    <string-array name="thermostat_marker_labels">
+        <item>Away</item>
+        <item>Eco</item>
+        <item>Comfort</item>
+        <item>Warm</item>
+    </string-array>
+
     <array name="booked_slots">
         <item>600</item>
         <item>690</item>

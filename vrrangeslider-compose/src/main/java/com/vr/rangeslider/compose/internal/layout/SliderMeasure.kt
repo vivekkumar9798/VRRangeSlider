@@ -4,6 +4,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.unit.Density
 import com.vr.rangeslider.compose.style.VRSliderStyle
 import com.vr.rangeslider.core.layout.SliderMetrics
+import com.vr.rangeslider.core.model.SliderMode
 import com.vr.rangeslider.core.model.SliderSpec
 import com.vr.rangeslider.core.model.TooltipMode
 import kotlin.math.max
@@ -36,6 +37,13 @@ internal fun sliderMetrics(
         vertical -> markers.maxOf { m -> m.label?.let { measurer.measure(it, markerStyle.labelTextStyle).size.width.toFloat() } ?: 0f }
         else -> measurer.measure("0", markerStyle.labelTextStyle).size.height.toFloat()
     }
+    val rangeLabel = style.rangeLabel?.takeIf { spec.mode == SliderMode.Range }
+    val rangeLabelHeight = when {
+        rangeLabel == null -> 0f
+        vertical -> listOf(rangeLabel.formatter.format(spec.valueFrom, spec.valueTo), rangeLabel.formatter.format(0f, 0f))
+            .maxOf { measurer.measure(it, rangeLabel.textStyle).size.width.toFloat() }
+        else -> measurer.measure("0", rangeLabel.textStyle).size.height.toFloat()
+    }
     val track = style.track
     val thumb = style.thumb
     val activeHeight = (track.activeHeight ?: track.height).toPx() * if (track.highlightActiveRange) HIGHLIGHT_SCALE else 1f
@@ -57,6 +65,8 @@ internal fun sliderMetrics(
         markerLabelHeight = markerLabelHeight,
         markerLabelMargin = if (markerLabelHeight > 0f) markerStyle.labelMargin.toPx() else 0f,
         markerReach = if (markers.isNotEmpty()) markerStyle.height.toPx() / 2f else 0f,
+        rangeLabelHeight = rangeLabelHeight,
+        rangeLabelMargin = if (rangeLabel != null) rangeLabel.margin.toPx() else 0f,
     )
 }
 

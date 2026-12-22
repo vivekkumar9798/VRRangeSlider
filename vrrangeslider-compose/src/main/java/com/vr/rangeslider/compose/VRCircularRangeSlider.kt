@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import com.vr.rangeslider.compose.internal.CircularContent
 import com.vr.rangeslider.compose.style.VRCircularStyle
 import com.vr.rangeslider.compose.style.VRSliderDefaults
+import com.vr.rangeslider.core.model.SliderMarker
 import com.vr.rangeslider.core.model.SliderMode
 import com.vr.rangeslider.core.model.SliderSpec
 import com.vr.rangeslider.core.model.ThumbCollision
@@ -17,14 +18,23 @@ fun VRCircularSlider(
     modifier: Modifier = Modifier,
     valueRange: ClosedFloatingPointRange<Float> = 0f..100f,
     stepSize: Float = 0f,
+    markers: List<SliderMarker> = emptyList(),
+    markerSnap: Float = 0f,
     enabled: Boolean = true,
     style: VRCircularStyle = VRSliderDefaults.circular(),
     contentDescription: String? = null,
     onValueChangeFinished: (() -> Unit)? = null,
     centerContent: (@Composable (Float) -> Unit)? = null,
 ) {
-    val spec = remember(valueRange, stepSize) {
-        SliderSpec(valueFrom = valueRange.start, valueTo = valueRange.endInclusive, stepSize = stepSize, mode = SliderMode.Single)
+    val spec = remember(valueRange, stepSize, markers, markerSnap) {
+        SliderSpec(
+            valueFrom = valueRange.start,
+            valueTo = valueRange.endInclusive,
+            stepSize = stepSize,
+            mode = SliderMode.Single,
+            markers = markers,
+            markerSnap = markerSnap,
+        )
     }
     CircularContent(
         values = listOf(value),
@@ -50,6 +60,8 @@ fun VRCircularRangeSlider(
     stepSize: Float = 0f,
     minSeparation: Float = 0f,
     collision: ThumbCollision = ThumbCollision.Block,
+    markers: List<SliderMarker> = emptyList(),
+    markerSnap: Float = 0f,
     enabled: Boolean = true,
     style: VRCircularStyle = VRSliderDefaults.circular(),
     contentDescription: String? = null,
@@ -58,7 +70,7 @@ fun VRCircularRangeSlider(
     onTrackingStop: ((thumbIndex: Int) -> Unit)? = null,
     centerContent: (@Composable (ClosedFloatingPointRange<Float>) -> Unit)? = null,
 ) {
-    val spec = remember(valueRange, stepSize, minSeparation, collision) {
+    val spec = remember(valueRange, stepSize, minSeparation, collision, markers, markerSnap) {
         SliderSpec(
             valueFrom = valueRange.start,
             valueTo = valueRange.endInclusive,
@@ -66,6 +78,8 @@ fun VRCircularRangeSlider(
             mode = SliderMode.Range,
             minSeparation = minSeparation,
             collision = collision,
+            markers = markers,
+            markerSnap = markerSnap,
         )
     }
     CircularContent(

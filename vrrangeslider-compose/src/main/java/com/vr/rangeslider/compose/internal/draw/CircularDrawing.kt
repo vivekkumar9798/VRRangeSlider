@@ -19,6 +19,7 @@ import com.vr.rangeslider.compose.style.VRCircularStyle
 import com.vr.rangeslider.core.layout.CircularGeometry
 import com.vr.rangeslider.core.model.SliderMode
 import com.vr.rangeslider.core.model.SliderSpec
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -92,6 +93,31 @@ internal fun DrawScope.drawCircularSlider(
             val color = if (spec.isInSelection(tick, values)) style.activeTickColor else style.tickColor
             drawCircle(color, style.tickSize.toPx() / 2f, Offset(g.xAt(fraction), g.yAt(fraction)), alpha)
         }
+    }
+
+    val markerStyle = style.markers
+    for (marker in spec.trackMarkers) {
+        val angle = Math.toRadians(g.angleAt(spec.fractionOf(marker.value)).toDouble())
+        val cos = kotlin.math.cos(angle).toFloat()
+        val sin = kotlin.math.sin(angle).toFloat()
+        val length = markerStyle.height.toPx()
+        val inner = g.radius - length / 2f
+        val outer = g.radius + length / 2f
+        drawLine(
+            color = marker.color?.let { Color(it) } ?: markerStyle.color,
+            start = Offset(g.centerX + inner * cos, g.centerY + inner * sin),
+            end = Offset(g.centerX + outer * cos, g.centerY + outer * sin),
+            strokeWidth = markerStyle.width.toPx(),
+            cap = StrokeCap.Round,
+            alpha = alpha,
+        )
+        val label = marker.label ?: continue
+        val layout = textMeasurer.measure(label, markerStyle.labelTextStyle)
+        // The label sits just inside the ring, pushed in by half its own size so it never touches the track.
+        val reach = inner - markerStyle.labelMargin.toPx() - abs(cos) * layout.size.width / 2f - abs(sin) * layout.size.height / 2f
+        val cx = g.centerX + reach * cos
+        val cy = g.centerY + reach * sin
+        drawText(layout, topLeft = Offset(cx - layout.size.width / 2f, cy - layout.size.height / 2f), alpha = alpha)
     }
 
     for (index in visual.indices) {

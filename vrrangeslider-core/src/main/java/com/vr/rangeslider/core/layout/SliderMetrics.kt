@@ -26,6 +26,9 @@ data class SliderMetrics(
     val markerLabelMargin: Float = 0f,
     /** How far a marker pin reaches past the track center on each side. */
     val markerReach: Float = 0f,
+    /** Height of the label under the middle of each range (its width on a vertical slider), or 0. */
+    val rangeLabelHeight: Float = 0f,
+    val rangeLabelMargin: Float = 0f,
 ) {
     val thumbHalfExtent: Float
         get() = max(max(thumbWidth * thumbPressedScale, haloRadius * 2f), touchTargetSize) / 2f
@@ -36,6 +39,10 @@ data class SliderMetrics(
     /** Room the marker labels take under everything else. */
     val markerLabelBand: Float
         get() = if (markerLabelHeight > 0f) markerLabelHeight + markerLabelMargin else 0f
+
+    /** Room the range labels take under the marker labels. */
+    val rangeLabelBand: Float
+        get() = if (rangeLabelHeight > 0f) rangeLabelHeight + rangeLabelMargin else 0f
 
     private val tickLabelBand: Float
         get() = if (tickLabelHeight > 0f) tickLabelHeight + tickLabelMargin else 0f
@@ -58,5 +65,5 @@ data class SliderMetrics(
 
     val contentHeight: Float
         get() = (if (tooltipOverlapsHistogram) max(tooltipBand, histogramExtra) else tooltipBand + histogramExtra) +
-            thumbBand + tickLabelBand + markerLabelBand
+            thumbBand + tickLabelBand + markerLabelBand + rangeLabelBand
 }

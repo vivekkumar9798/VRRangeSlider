@@ -41,6 +41,7 @@ internal class CircularPainter(private val slider: VRCircularRangeSlider) {
         canvas.drawArc(oval, g.startAngle, g.signedSweep, false, arc)
         spec.activeSegments(visual).forEachIndexed { index, segment -> drawSegment(canvas, g, index, segment, alpha) }
         drawTicks(canvas, g, alpha)
+        drawMarkers(canvas, g, alpha)
         for (index in thumbIndices) drawThumb(canvas, g, index, alpha)
         if (showCenterLabel) drawCenter(canvas, g, alpha)
     }
@@ -110,6 +111,35 @@ internal class CircularPainter(private val slider: VRCircularRangeSlider) {
             fill.color = fade(if (selected) activeTickColor else tickColor, alpha)
             canvas.drawCircle(g.xAt(fraction), g.yAt(fraction), tickSize / 2f, fill)
         }
+    }
+
+    private fun VRCircularRangeSlider.drawMarkers(canvas: Canvas, g: CircularGeometry, alpha: Float) {
+        val markers = spec.trackMarkers
+        if (markers.isEmpty()) return
+        stroke.strokeWidth = markerWidth
+        stroke.strokeCap = Paint.Cap.ROUND
+        text.typeface = typeface
+        text.textSize = markerLabelTextSize
+        text.color = fade(markerLabelColor, alpha)
+        val fm = text.fontMetrics
+        val inner = g.radius - markerHeight / 2f
+        val outer = g.radius + markerHeight / 2f
+        for (marker in markers) {
+            val angle = Math.toRadians(g.angleAt(spec.fractionOf(marker.value)).toDouble())
+            val cos = kotlin.math.cos(angle).toFloat()
+            val sin = kotlin.math.sin(angle).toFloat()
+            stroke.color = fade(marker.color ?: markerColor, alpha)
+            canvas.drawLine(g.centerX + inner * cos, g.centerY + inner * sin, g.centerX + outer * cos, g.centerY + outer * sin, stroke)
+            val label = marker.label ?: continue
+            // The label sits just inside the ring, pushed in by half its own size so it never touches the track.
+            val halfW = text.measureText(label) / 2f
+            val halfH = (fm.descent - fm.ascent) / 2f
+            val reach = inner - markerLabelMargin - kotlin.math.abs(cos) * halfW - kotlin.math.abs(sin) * halfH
+            val cx = g.centerX + reach * cos
+            val cy = g.centerY + reach * sin
+            canvas.drawText(label, cx, cy - (fm.ascent + fm.descent) / 2f, text)
+        }
+        stroke.strokeCap = Paint.Cap.BUTT
     }
 
     private fun VRCircularRangeSlider.drawThumb(canvas: Canvas, g: CircularGeometry, index: Int, alpha: Float) {

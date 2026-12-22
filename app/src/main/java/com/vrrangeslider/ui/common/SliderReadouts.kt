@@ -102,6 +102,21 @@ object SliderReadouts {
         SliderMarker(150000f, "Top 10%"),
     )
 
+    val celsius: ValueFormatter = ValueFormatter.decimal("0.#").withSuffix("°")
+
+    /** Pins on the thermostat dial. */
+    val thermostatMarkers: List<SliderMarker> = listOf(
+        SliderMarker(16f, "Away"),
+        SliderMarker(19f, "Eco"),
+        SliderMarker(22f, "Comfort"),
+        SliderMarker(26f, "Warm"),
+    )
+
+    fun thermostat(value: Float): String {
+        val mode = thermostatMarkers.lastOrNull { it.value <= value + 0.01f }?.label ?: "Frost guard"
+        return "${celsius.format(value)}, $mode"
+    }
+
     /** Already booked meeting slots, in minutes from midnight. */
     val bookedSlots: List<ClosedFloatingPointRange<Float>> = listOf(600f..690f, 780f..840f, 960f..1050f)
 

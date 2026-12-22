@@ -75,6 +75,7 @@ import com.vr.rangeslider.compose.style.toBrush
 import com.vr.rangeslider.compose.style.toColors
 import com.vr.rangeslider.core.animation.SliderAnimation
 import com.vr.rangeslider.core.color.SliderGradient
+import com.vr.rangeslider.core.format.RangeLabelFormatter
 import com.vr.rangeslider.core.format.ValueFormatter
 import com.vr.rangeslider.core.image.ThumbImageCropper
 import com.vr.rangeslider.core.model.CircularDirection
@@ -125,6 +126,7 @@ object SliderDemos {
         { FileSizeDemo() },
         { BookingDemo() },
         { SalaryDemo() },
+        { ThermostatDemo() },
         { PriceInputsDemo() },
         { VideoTrimDemo() },
         { VoiceTrimDemo() },
@@ -161,6 +163,7 @@ private fun showcaseStyle(
         valueFormatter = builder.formatter,
         animation = builder.animation,
         histogram = builder.histogram,
+        rangeLabel = builder.rangeLabel?.let { VRSliderDefaults.rangeLabel(it, textStyle = rangeLabelText) },
     )
 }
 
@@ -177,7 +180,10 @@ private class StyleBuilder(
     var formatter: ValueFormatter = ValueFormatter.Default
     var animation: SliderAnimation = SliderAnimation.Smooth
     var histogram: com.vr.rangeslider.compose.style.VRHistogramStyle? = null
+    var rangeLabel: RangeLabelFormatter? = null
 }
+
+private val rangeLabelText = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
 
 @Composable
 private fun RadiusDemo() {
@@ -1181,6 +1187,7 @@ private fun BookingDemo() {
             onTrackingStop = drag.onThumbStop,
             style = showcaseStyle(primary = ShowcaseColors.Coral, tooltipMode = TooltipMode.WhileDragging) {
                 formatter = SliderReadouts.time
+                rangeLabel = RangeLabelFormatter.minutes()
             },
         )
     }
@@ -1210,7 +1217,48 @@ private fun SalaryDemo() {
             onTrackingStop = drag.onThumbStop,
             style = showcaseStyle(primary = ShowcaseColors.Violet, tooltipMode = TooltipMode.WhileDragging) {
                 formatter = SliderReadouts.money
+                rangeLabel = RangeLabelFormatter.width(SliderReadouts.money)
             },
+        )
+    }
+}
+
+@Composable
+private fun ThermostatDemo() {
+    var heat by rememberSaveable { mutableFloatStateOf(19.5f) }
+    val colors = MaterialTheme.colorScheme
+    SliderSection(
+        accent = Accent.Coral,
+        icon = R.drawable.ic_light_mode,
+        stringResource(R.string.title_thermostat),
+        stringResource(R.string.type_dial_markers),
+        stringResource(R.string.desc_thermostat),
+        SliderReadouts.thermostat(heat),
+    ) { _ ->
+        VRCircularSlider(
+            value = heat,
+            onValueChange = { heat = it },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(230.dp)
+                .padding(top = 8.dp),
+            valueRange = 10f..30f,
+            stepSize = 0.5f,
+            markers = SliderReadouts.thermostatMarkers,
+            markerSnap = 0.04f,
+            contentDescription = stringResource(R.string.title_thermostat),
+            style = VRSliderDefaults.circular(
+                primary = ShowcaseColors.Coral,
+                activeGradient = listOf(ShowcaseColors.Sky, ShowcaseColors.Marigold, ShowcaseColors.Coral),
+                thumbStrokeColor = ShowcaseColors.Coral,
+                valueFormatter = SliderReadouts.celsius,
+                centerTextStyle = TextStyle(fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = colors.onSurface),
+                markers = VRSliderDefaults.markers(
+                    height = 22.dp,
+                    labelMargin = 6.dp,
+                    labelTextStyle = TextStyle(fontFamily = Sora, fontSize = 11.sp, color = ShowcaseColors.Slate),
+                ),
+            ),
         )
     }
 }

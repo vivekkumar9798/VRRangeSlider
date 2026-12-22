@@ -258,6 +258,28 @@ VRRangeSlider(
 )
 ```
 
+<a name="range-label"></a>
+
+### 📐 Range label
+
+Shows text under the middle of each range, such as its length: "1 h 30 min", "0:45" or "$50,000". The text takes the range's color unless you set one.
+
+```xml
+app:vrs_rangeLabel="minutes"   <!-- width, minutes or seconds -->
+app:vrs_rangeLabelColor="#FF6B5B"
+```
+
+```kotlin
+slider.rangeLabelFormatter = RangeLabelFormatter.width(money)
+
+VRRangeSlider(
+    value = meeting,
+    onValueChange = { meeting = it },
+    valueRange = 480f..1200f,
+    style = VRSliderDefaults.style(rangeLabel = VRSliderDefaults.rangeLabel(RangeLabelFormatter.minutes())),
+)
+```
+
 <a name="haptics"></a>
 
 ### 📳 Limit haptics
@@ -286,6 +308,18 @@ VRSlider(value = v, onValueChange = { v = it }, style = VRSliderDefaults.style(l
 | Shift + any of these | Moves the whole range, when `rangeDraggable` is on |
 
 These work in Views and Compose, on linear and circular sliders, with no setup.
+
+Markers and limit haptics also work on circular sliders: pins cross the ring and labels sit just inside it.
+
+```kotlin
+VRCircularSlider(
+    value = heat,
+    onValueChange = { heat = it },
+    valueRange = 10f..30f,
+    markers = listOf(SliderMarker(19f, "Eco"), SliderMarker(22f, "Comfort")),
+    markerSnap = 0.04f,
+)
+```
 
 <a name="input-boxes"></a>
 

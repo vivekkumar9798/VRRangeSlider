@@ -119,10 +119,10 @@ internal fun CircularContent(
         currentOnFinished?.invoke()
     }
 
-    fun emit(next: List<Float>) {
+    fun emit(next: List<Float>, tick: Boolean = true) {
         if (next == currentValues) return
         currentOnChange(next)
-        if (currentStyle.hapticFeedback && currentSpec.isDiscrete) haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+        if (tick && currentStyle.hapticFeedback && currentSpec.isDiscrete) haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
     }
 
     fun adjustTo(next: List<Float>): Boolean {
@@ -167,7 +167,14 @@ internal fun CircularContent(
                 val thumb = s.thumbIndex
                 if (!hadThumb && thumb != null) startTracking(thumb)
                 dragVisual = s.visual
-                if (changed) emit(s.values)
+                if (changed) emit(s.values, tick = false)
+                val st = currentStyle
+                when {
+                    st.hapticFeedback && st.limitHaptic && s.hitLimit -> haptics.performHapticFeedback(HapticFeedbackType.Reject)
+                    st.hapticFeedback && st.limitHaptic && s.hitMarker -> haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                    changed && st.hapticFeedback && currentSpec.isDiscrete ->
+                        haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+                }
             }
 
             if (pick.isOnThumb) {

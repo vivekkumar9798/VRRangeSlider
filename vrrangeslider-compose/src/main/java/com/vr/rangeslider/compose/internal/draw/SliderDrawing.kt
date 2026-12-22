@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.drawscope.DrawStyle
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -66,6 +67,7 @@ internal fun DrawScope.drawSlider(
     drawBlockedZones(scene)
     drawTicks(scene)
     drawMarkers(scene)
+    drawRangeLabels(scene)
     for (index in visual.indices) drawThumb(scene, index, index in focused)
     drawTooltips(scene)
 }
@@ -305,6 +307,30 @@ private fun DrawScope.drawMarkers(scene: Scene) {
         if (cx - half < lastEnd) continue
         drawText(layout, topLeft = Offset(cx - half, g.markerLabelTop), alpha = scene.alpha)
         lastEnd = cx + half + style.labelMargin.toPx()
+    }
+}
+
+private fun DrawScope.drawRangeLabels(scene: Scene) {
+    val style = scene.style.rangeLabel ?: return
+    if (scene.spec.mode != SliderMode.Range) return
+    val g = scene.g
+    scene.visual.chunked(2).forEachIndexed { index, pair ->
+        if (pair.size < 2) return@forEachIndexed
+        val start = scene.values.getOrElse(index * 2) { pair[0] }
+        val end = scene.values.getOrElse(index * 2 + 1) { pair[1] }
+        val color = if (style.textStyle.color.isSpecified) style.textStyle.color else scene.rangeColors?.getOrNull(index) ?: scene.style.track.activeColor
+        val layout = scene.measurer.measure(style.formatter.format(start, end), style.textStyle.copy(color = color))
+        val x = (g.xAt(scene.spec.fractionOf(pair[0])) + g.xAt(scene.spec.fractionOf(pair[1]))) / 2f
+        if (g.isVertical) {
+            val half = layout.size.height / 2f
+            val along = x.coerceIn(g.contentStart + half, g.contentEnd - half)
+            val pivot = Offset(along, g.rangeLabelTop)
+            upright(g, pivot) { drawText(layout, topLeft = Offset(pivot.x, pivot.y - half), alpha = scene.alpha) }
+        } else {
+            val half = layout.size.width / 2f
+            val cx = x.coerceIn(g.contentStart + half, g.contentEnd - half)
+            drawText(layout, topLeft = Offset(cx - half, g.rangeLabelTop), alpha = scene.alpha)
+        }
     }
 }
 
