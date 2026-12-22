@@ -113,6 +113,7 @@ internal class SliderPainter(private val slider: VRRangeSlider) {
         drawInactiveTrack(canvas, g, alpha)
         val segments = spec.activeSegments(visual)
         segments.forEachIndexed { index, segment -> drawSegment(canvas, g, index, segment, alpha) }
+        drawBlockedZones(canvas, g, alpha)
         drawTicks(canvas, g, alpha)
         for (thumb in thumbIndices) drawThumb(canvas, thumb, g, alpha)
         drawTooltips(canvas, g, alpha)
@@ -137,6 +138,41 @@ internal class SliderPainter(private val slider: VRRangeSlider) {
             rect.set(left, g.histogramBottom - g.histogramHeight * level, right, g.histogramBottom)
             val radius = min(histogramCornerRadius, (right - left) / 2f)
             canvas.drawRoundRect(rect, radius, radius, fill)
+        }
+    }
+
+    /** Blocked zones: a tinted band with diagonal stripes, so they read as "not available" without color alone. */
+    private fun VRRangeSlider.drawBlockedZones(canvas: Canvas, g: SliderGeometry, alpha: Float) {
+        val zones = spec.blockedZones
+        if (zones.isEmpty()) return
+        val height = max(trackHeight, activeTrackHeight ?: trackHeight)
+        val radius = if (trackCornerRadius >= 0f) trackCornerRadius else height / 2f
+        val top = g.centerY - height / 2f
+        val gap = max(height * 0.9f, 4f)
+        fill.shader = null
+        stroke.shader = null
+        stroke.strokeWidth = max(height * 0.25f, 1.5f)
+        stroke.strokeCap = Paint.Cap.BUTT
+        stroke.color = fade(blockedStripeColor, alpha)
+        fill.color = fade(blockedColor, alpha)
+        for (zone in zones) {
+            val a = g.xAt(spec.fractionOf(zone.start))
+            val b = g.xAt(spec.fractionOf(zone.endInclusive))
+            val left = min(a, b)
+            val width = max(max(a, b) - left, height)
+            rect.set(left, top, left + width, top + height)
+            val r = min(radius, width / 2f)
+            canvas.drawRoundRect(rect, r, r, fill)
+            path.reset()
+            path.addRoundRect(rect, r, r, Path.Direction.CW)
+            canvas.save()
+            canvas.clipPath(path)
+            var x = left - height
+            while (x < left + width + height) {
+                canvas.drawLine(x, top + height, x + height, top, stroke)
+                x += gap
+            }
+            canvas.restore()
         }
     }
 

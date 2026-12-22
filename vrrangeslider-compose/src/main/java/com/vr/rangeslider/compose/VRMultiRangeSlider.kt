@@ -27,6 +27,7 @@ fun VRMultiRangeSlider(
     maxSeparation: Float = 0f,
     rangeDraggable: Boolean = false,
     scale: SliderScale = SliderScale.Linear,
+    blockedRanges: List<ClosedFloatingPointRange<Float>> = emptyList(),
     enabled: Boolean = true,
     orientation: SliderOrientation = SliderOrientation.Horizontal,
     style: VRSliderStyle = VRSliderDefaults.style(),
@@ -37,7 +38,7 @@ fun VRMultiRangeSlider(
 ) {
     require(ranges.isNotEmpty()) { "VRMultiRangeSlider needs at least one range" }
     val rangeCount = ranges.size
-    val spec = remember(valueRange, stepSize, discreteValues, minSeparation, collision, snapMode, rangeCount, maxSeparation, rangeDraggable, scale) {
+    val spec = remember(valueRange, stepSize, discreteValues, minSeparation, collision, snapMode, rangeCount, maxSeparation, rangeDraggable, scale, blockedRanges) {
         SliderSpec(
             valueFrom = valueRange.start,
             valueTo = valueRange.endInclusive,
@@ -50,6 +51,7 @@ fun VRMultiRangeSlider(
             snapMode = snapMode,
             maxSeparation = maxSeparation,
             scale = scale,
+            blockedRanges = blockedRanges,
             rangeDraggable = rangeDraggable,
         )
     }

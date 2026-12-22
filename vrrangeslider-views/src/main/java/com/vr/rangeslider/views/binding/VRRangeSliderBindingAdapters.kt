@@ -75,6 +75,12 @@ fun setHistogramValues(slider: VRRangeSlider, values: List<Float>?) {
     if (data != slider.histogram) slider.histogram = data
 }
 
+@BindingAdapter("vrs_blockedRangeList")
+fun setBlockedRanges(slider: VRRangeSlider, ranges: List<ClosedFloatingPointRange<Float>>?) {
+    val data = ranges.orEmpty()
+    if (data != slider.blockedRanges) slider.blockedRanges = data
+}
+
 @BindingAdapter("vrs_rangeColorProvider")
 fun setRangeColorProvider(slider: VRRangeSlider, provider: RangeColorProvider?) {
     slider.rangeColors = provider

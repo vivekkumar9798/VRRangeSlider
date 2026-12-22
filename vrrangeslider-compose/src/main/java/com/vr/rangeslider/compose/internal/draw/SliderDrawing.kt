@@ -39,6 +39,7 @@ import com.vr.rangeslider.core.model.ThumbShape
 import com.vr.rangeslider.core.model.TickLabelPosition
 import com.vr.rangeslider.core.model.TooltipMode
 import com.vr.rangeslider.core.model.TrackImageMode
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -62,6 +63,7 @@ internal fun DrawScope.drawSlider(
     drawHistogram(scene)
     drawInactiveTrack(scene)
     spec.activeSegments(visual).forEachIndexed { index, segment -> drawSegment(scene, index, segment) }
+    drawBlockedZones(scene)
     drawTicks(scene)
     for (index in visual.indices) drawThumb(scene, index, index in focused)
     drawTooltips(scene)
@@ -135,6 +137,40 @@ private fun DrawScope.drawInactiveTrack(scene: Scene) {
         cornerRadius = CornerRadius(radius),
         alpha = scene.alpha,
     )
+}
+
+/** Blocked zones: a tinted band with diagonal stripes, so they read as "not available" without color alone. */
+private fun DrawScope.drawBlockedZones(scene: Scene) {
+    val zones = scene.spec.blockedZones
+    if (zones.isEmpty()) return
+    val track = scene.style.track
+    val g = scene.g
+    val height = max(track.height.toPx(), (track.activeHeight ?: track.height).toPx())
+    val radius = track.cornerRadius?.toPx() ?: (height / 2f)
+    val top = g.centerY - height / 2f
+    val stripeGap = max(height * 0.9f, 4f)
+    val stripeWidth = max(height * 0.25f, 1.5f)
+    for (zone in zones) {
+        val a = g.xAt(scene.spec.fractionOf(zone.start))
+        val b = g.xAt(scene.spec.fractionOf(zone.endInclusive))
+        val left = min(a, b)
+        val width = max(abs(b - a), height)
+        val rect = RoundRect(left, top, left + width, top + height, CornerRadius(min(radius, width / 2f)))
+        drawPath(Path().apply { addRoundRect(rect) }, track.blockedColor, alpha = scene.alpha)
+        clipPath(Path().apply { addRoundRect(rect) }) {
+            var x = left - height
+            while (x < left + width + height) {
+                drawLine(
+                    color = track.blockedStripeColor,
+                    start = Offset(x, top + height),
+                    end = Offset(x + height, top),
+                    strokeWidth = stripeWidth,
+                    alpha = scene.alpha,
+                )
+                x += stripeGap
+            }
+        }
+    }
 }
 
 private fun DrawScope.drawSegment(scene: Scene, rangeIndex: Int, segment: ClosedFloatingPointRange<Float>) {

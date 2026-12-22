@@ -39,4 +39,13 @@
         <item>0.10</item>
         <item>0.04</item>
     </array>
+    <!-- Booked meeting slots as start, end pairs in minutes from midnight. -->
+    <array name="booked_slots">
+        <item>600</item>
+        <item>690</item>
+        <item>780</item>
+        <item>840</item>
+        <item>960</item>
+        <item>1050</item>
+    </array>
 </resources>

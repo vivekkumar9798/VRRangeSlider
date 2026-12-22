@@ -18,6 +18,7 @@ data class SliderSpec(
     val maxSeparation: Float = 0f,
     val scale: SliderScale = SliderScale.Linear,
     val rangeDraggable: Boolean = false,
+    val blockedRanges: List<ClosedFloatingPointRange<Float>> = emptyList(),
 ) {
 
     init {
@@ -37,6 +38,42 @@ data class SliderSpec(
 
     private val sortedDiscrete: List<Float> =
         discreteValues.filter { it in valueFrom..valueTo }.distinct().sorted()
+
+    /** [blockedRanges] clipped to the track, sorted and merged. Thumbs and ranges stay out of them. */
+    val blockedZones: List<ClosedFloatingPointRange<Float>> = mergeZones(blockedRanges, valueFrom, valueTo)
+
+    val hasBlockedZones: Boolean get() = blockedZones.isNotEmpty()
+
+    /** True when [value] lies inside a blocked zone. The zone edges themselves are free. */
+    fun isBlocked(value: Float): Boolean = zoneAt(value) != null
+
+    /** The start of the free stretch that ends at or after [value]: the end of the last zone before it. */
+    fun freeStartBefore(value: Float): Float =
+        blockedZones.lastOrNull { it.endInclusive <= value + EPSILON }?.endInclusive ?: valueFrom
+
+    /** The end of the free stretch that starts at or before [value]: the start of the next zone after it. */
+    fun freeEndAfter(value: Float): Float =
+        blockedZones.firstOrNull { it.start >= value - EPSILON }?.start ?: valueTo
+
+    /** True when a range from [start] to [end] would cover part of a blocked zone. */
+    fun crossesBlocked(start: Float, end: Float): Boolean =
+        blockedZones.any { it.start < end - EPSILON && it.endInclusive > start + EPSILON }
+
+    private fun zoneAt(value: Float): ClosedFloatingPointRange<Float>? =
+        blockedZones.firstOrNull { value > it.start + EPSILON && value < it.endInclusive - EPSILON }
+
+    /** Moves a lone thumb out of a blocked zone to the nearest free edge, or returns null if none is free. */
+    private fun outOfBlocked(value: Float, snap: Boolean, near: Float = value): Float? {
+        val zone = zoneAt(value) ?: return value
+        val below = if (snap) snapDown(zone.start) else zone.start
+        val above = if (snap) snapUp(zone.endInclusive) else zone.endInclusive
+        return listOf(below, above)
+            .filter { it >= valueFrom - EPSILON && it <= valueTo + EPSILON && !isBlocked(it) }
+            .minByOrNull { abs(it - near) }
+    }
+
+    private fun rangesCrossBlocked(values: List<Float>): Boolean =
+        mode == SliderMode.Range && values.chunked(2).any { it.size == 2 && crossesBlocked(it[0], it[1]) }
 
     val span: Float get() = valueTo - valueFrom
 
@@ -88,7 +125,7 @@ data class SliderSpec(
     fun normalize(values: List<Float>): List<Float> {
         val count = thumbCount
         val base = if (values.size >= count) values.take(count) else values + defaultValues().drop(values.size)
-        if (isIndependent) return base.map(::snap)
+        if (isIndependent) return base.map { v -> snap(v).let { outOfBlocked(it, true) ?: it } }
         val result = base.map(::snap).sorted().toMutableList()
         val gap = minSeparation
         for (i in 1 until count) {
@@ -102,6 +139,18 @@ data class SliderSpec(
                 if (result[i + 1] - result[i] > maxSeparation + EPSILON) result[i + 1] = snapDown(result[i] + maxSeparation)
             }
         }
+        if (hasBlockedZones) {
+            if (count == 1) {
+                result[0] = outOfBlocked(result[0], true) ?: result[0]
+            } else if (mode == SliderMode.Range) {
+                for (i in 0 until count - 1 step 2) {
+                    zoneAt(result[i])?.let { result[i] = snapUp(it.endInclusive) }
+                    val limit = freeEndAfter(result[i])
+                    if (result[i + 1] > limit + EPSILON) result[i + 1] = snapDown(limit)
+                    if (result[i + 1] < result[i]) result[i + 1] = result[i]
+                }
+            }
+        }
         return result
     }
 
@@ -110,7 +159,7 @@ data class SliderSpec(
         val gap = minSeparation
         val next = values.toMutableList()
         val fitted = if (snap) snap(target) else target.coerceIn(valueFrom, valueTo)
-        if (isIndependent) return next.also { it[index] = fitted }
+        if (isIndependent) return next.also { it[index] = outOfBlocked(fitted, snap, target) ?: values[index] }
         if (collision == ThumbCollision.Block || count == 1) {
             var low = if (index > 0) values[index - 1] + gap else valueFrom
             var high = if (index < count - 1) values[index + 1] - gap else valueTo
@@ -121,9 +170,13 @@ data class SliderSpec(
                     high = minOf(high, values[index - 1] + maxSeparation)
                 }
             }
+            if (hasBlockedZones && mode == SliderMode.Range) {
+                if (index % 2 == 0) low = maxOf(low, freeStartBefore(values[index + 1])) else high = minOf(high, freeEndAfter(values[index - 1]))
+            }
             var moved = fitted
             if (moved < low) moved = if (snap) snapUp(low) else low
             if (moved > high) moved = if (snap) snapDown(high) else high
+            if (count == 1 && hasBlockedZones) moved = outOfBlocked(moved, snap, target) ?: values[index]
             next[index] = if (moved < low - EPSILON || moved > high + EPSILON) values[index] else moved
             return next
         }
@@ -136,6 +189,9 @@ data class SliderSpec(
                 high = minOf(high, values[index - 1] + maxSeparation)
             }
         }
+        if (hasBlockedZones && mode == SliderMode.Range) {
+            if (index % 2 == 0) low = maxOf(low, freeStartBefore(values[index + 1])) else high = minOf(high, freeEndAfter(values[index - 1]))
+        }
         var moved = fitted
         if (moved < low) moved = if (snap) snapUp(low) else low
         if (moved > high) moved = if (snap) snapDown(high) else high
@@ -146,6 +202,7 @@ data class SliderSpec(
         for (j in index - 1 downTo 0) {
             if (next[j + 1] - next[j] < gap) next[j] = if (snap) snapDown(next[j + 1] - gap) else next[j + 1] - gap
         }
+        if (hasBlockedZones && rangesCrossBlocked(next)) return values
         return next
     }
 
@@ -193,8 +250,12 @@ data class SliderSpec(
         val last = first + 1
         if (first < 0 || last > values.lastIndex) return values
         val width = values[last] - values[first]
-        val low = if (first > 0) values[first - 1] + minSeparation else valueFrom
-        val high = if (last < values.lastIndex) values[last + 1] - minSeparation else valueTo
+        var low = if (first > 0) values[first - 1] + minSeparation else valueFrom
+        var high = if (last < values.lastIndex) values[last + 1] - minSeparation else valueTo
+        if (hasBlockedZones) {
+            low = maxOf(low, freeStartBefore(values[first]))
+            high = minOf(high, freeEndAfter(values[last]))
+        }
         if (high - low < width - EPSILON) return values
         var start = targetStart.coerceIn(low, high - width)
         var end = start + width
@@ -263,5 +324,26 @@ data class SliderSpec(
     companion object {
         const val DEFAULT_MAX_TICKS = 200
         private const val EPSILON = 1e-4f
+
+        private fun mergeZones(
+            zones: List<ClosedFloatingPointRange<Float>>,
+            from: Float,
+            to: Float,
+        ): List<ClosedFloatingPointRange<Float>> {
+            val clipped = zones
+                .map { minOf(it.start, it.endInclusive).coerceIn(from, to)..maxOf(it.start, it.endInclusive).coerceIn(from, to) }
+                .filter { it.endInclusive > it.start }
+                .sortedBy { it.start }
+            val merged = mutableListOf<ClosedFloatingPointRange<Float>>()
+            for (zone in clipped) {
+                val last = merged.lastOrNull()
+                if (last != null && zone.start <= last.endInclusive) {
+                    merged[merged.lastIndex] = last.start..maxOf(last.endInclusive, zone.endInclusive)
+                } else {
+                    merged += zone
+                }
+            }
+            return merged
+        }
     }
 }

@@ -34,6 +34,8 @@ object VRSliderDefaults {
         highlightActiveRange: Boolean = true,
         activeImage: Painter? = null,
         activeImageMode: TrackImageMode = TrackImageMode.Stretch,
+        blockedColor: Color = Color(0x33E5484D),
+        blockedStripeColor: Color = Color(0x8CE5484D),
     ) = VRTrackStyle(
         height = height,
         activeHeight = activeHeight,
@@ -46,6 +48,8 @@ object VRSliderDefaults {
         highlightActiveRange = highlightActiveRange,
         activeImage = activeImage,
         activeImageMode = activeImageMode,
+        blockedColor = blockedColor,
+        blockedStripeColor = blockedStripeColor,
     )
 
     fun thumb(
@@ -161,6 +165,54 @@ object VRSliderDefaults {
         animationDurationMillis: Int? = null,
         histogram: VRHistogramStyle? = null,
     ) = VRSliderStyle(track, thumb, tooltip, ticks, valueFormatter, hapticFeedback, animation, animationDurationMillis, histogram)
+
+    /** Style for [com.vr.rangeslider.compose.VRTrimmer]. */
+    fun trimmer(
+        handleColor: Color = Color(0xFFFFC233),
+        gripColor: Color = Color(0xB31B1D29),
+        stripColor: Color = Color(0xFF1F2230),
+        dimColor: Color = Color(0x99000000),
+        waveformColor: Color = Color.White.copy(alpha = 0.35f),
+        waveformActiveColor: Color = Color.White,
+        playheadColor: Color = Color.White,
+        stripHeight: Dp = 56.dp,
+        handleWidth: Dp = 16.dp,
+        cornerRadius: Dp = 10.dp,
+        borderWidth: Dp = 3.dp,
+    ) = VRTrimmerStyle(
+        handleColor = handleColor,
+        gripColor = gripColor,
+        stripColor = stripColor,
+        dimColor = dimColor,
+        waveformColor = waveformColor,
+        waveformActiveColor = waveformActiveColor,
+        playheadColor = playheadColor,
+        stripHeight = stripHeight,
+        handleWidth = handleWidth,
+        cornerRadius = cornerRadius,
+        borderWidth = borderWidth,
+    )
+
+    /** Style for [com.vr.rangeslider.compose.VRRangeInputs]. */
+    fun inputs(
+        primary: Color = Primary,
+        textColor: Color = Color(0xFF1B1D29),
+        labelColor: Color = textColor.copy(alpha = 0.6f),
+        containerColor: Color = Color.Transparent,
+        borderColor: Color = textColor.copy(alpha = 0.18f),
+        focusedBorderColor: Color = primary,
+        cornerRadius: Dp = 12.dp,
+        separator: String = "-",
+    ) = VRInputStyle(
+        textStyle = TextStyle(color = textColor, fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
+        labelStyle = TextStyle(color = labelColor, fontSize = 12.sp),
+        containerColor = containerColor,
+        borderColor = borderColor,
+        focusedBorderColor = focusedBorderColor,
+        cursorColor = primary,
+        cornerRadius = cornerRadius,
+        separator = separator,
+    )
 
     fun histogram(
         values: List<Float>,

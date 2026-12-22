@@ -1211,6 +1211,92 @@ slider.valueScale = SliderScale.Power(2f)
 
 Implement `SliderScale` for your own mapping.
 
+### 🚧 Blocked zones
+
+Mark parts of the track that cannot be picked, like meeting slots that are already booked. They are drawn as striped bands. A range stops at them and never covers one; a single thumb jumps to the nearest free edge.
+
+```xml
+<!-- res/values/arrays.xml: start, end pairs -->
+<array name="booked_slots">
+    <item>600</item>
+    <item>690</item>
+</array>
+
+app:vrs_blockedRanges="@array/booked_slots"
+app:vrs_blockedColor="#33E5484D"
+```
+
+```kotlin
+slider.blockedRanges = listOf(600f..690f, 780f..840f)
+
+VRRangeSlider(
+    value = meeting,
+    onValueChange = { meeting = it },
+    valueRange = 480f..1200f,
+    stepSize = 15f,
+    blockedRanges = listOf(600f..690f, 780f..840f),
+)
+```
+
+### ⌨️ Input boxes
+
+Let people type the exact numbers. The boxes follow the slider while it is dragged, and a typed value is applied on Next, Done or when the box loses focus. Typed values follow the slider's rules: range, steps, separation and blocked zones. `"$1,200"` reads as 1200.
+
+```kotlin
+// XML Views: bind any two EditTexts, such as TextInputEditTexts
+slider.bindRangeInputs(minInput, maxInput, formatter = ValueFormatter.decimal("0"))
+
+// Compose: pass the same value and rules as the slider
+VRRangeInputs(
+    value = price,
+    onValueChange = { price = it },
+    valueRange = 0f..2000f,
+    stepSize = 10f,
+    prefix = "$",
+    startLabel = "Min price",
+    endLabel = "Max price",
+)
+```
+
+Pass a `ValueParser` to read your own formats.
+
+### ✂️ Trimmer
+
+A video or audio trimmer: frames (or a waveform) with two handles. Drag a handle to trim, drag inside to move the whole clip, and drag the playhead or tap inside to seek. `minDuration` and `maxDuration` limit the clip length. Vertical scrolls that start on the trimmer still scroll the page.
+
+```xml
+<com.vr.rangeslider.views.VRTrimmerView
+    android:id="@+id/trimmer"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:vrs_trimFrom="0"
+    app:vrs_trimTo="30"
+    app:vrs_trimStart="4"
+    app:vrs_trimEnd="16"
+    app:vrs_trimMinDuration="3"
+    app:vrs_trimMaxDuration="20"
+    app:vrs_trimPlayhead="7" />
+```
+
+```kotlin
+trimmer.frames = VideoFrames.load(context, videoUri, count = 10) // call off the main thread
+trimmer.addOnTrimChangeListener { _, start, end, fromUser -> }
+trimmer.addOnPlayheadChangeListener { _, position, fromUser -> player.seekTo(position) }
+
+VRTrimmer(
+    value = clip,
+    onValueChange = { clip = it },
+    valueRange = 0f..30f,
+    frames = frames,              // List<ImageBitmap>, or waveform = amplitudes
+    playhead = position,
+    onPlayheadChange = { position = it },
+    minDuration = 3f,
+    maxDuration = 20f,
+)
+```
+
+Style it with `VRSliderDefaults.trimmer(handleColor = ..., stripHeight = ...)` or the `vrs_trim*` attributes below.
+
 ### 🔗 DataBinding
 
 ```xml
@@ -1295,6 +1381,8 @@ slider.valueFormatter = ValueFormatter.timeOfDay(is24Hour = false)
 | `vrs_histogramBarSpacing` / `vrs_histogramCornerRadius` | dimension | Gap between bars, bar corners |
 | `vrs_histogramColor` / `vrs_histogramActiveColor` | color | Bars outside and inside the selection |
 | `vrs_tooltipOverHistogram` | boolean | Bubble floats over the bars (default `true`) |
+| `vrs_blockedRanges` | float array | Start, end pairs that cannot be picked |
+| `vrs_blockedColor` / `vrs_blockedStripeColor` | color | Blocked band and its stripes |
 </details>
 
 <details>
@@ -1348,6 +1436,25 @@ slider.valueFormatter = ValueFormatter.timeOfDay(is24Hour = false)
 | `vrs_centerCaption` / `vrs_centerCaptionColor` | | Small caption under the value |
 </details>
 
+<details>
+<summary><b>Trimmer (VRTrimmerView)</b></summary>
+
+| Attribute | Type | Description |
+|---|---|---|
+| `vrs_trimFrom` / `vrs_trimTo` | float | Length of the media, such as 0 to 30 seconds |
+| `vrs_trimStart` / `vrs_trimEnd` | float | The part to keep |
+| `vrs_trimStepSize` | float | Snap step, 0 for none |
+| `vrs_trimMinDuration` / `vrs_trimMaxDuration` | float | Shortest and longest clip, 0 for no limit |
+| `vrs_trimPlayhead` | float | Shows the playhead at this position |
+| `vrs_trimWaveform` | float array | Amplitudes drawn when there are no frames |
+| `vrs_trimHandleColor` / `vrs_trimGripColor` | color | Handles, frame border and grip lines |
+| `vrs_trimStripColor` / `vrs_trimDimColor` | color | Strip background and the shade outside the clip |
+| `vrs_trimWaveformColor` / `vrs_trimWaveformActiveColor` | color | Bars outside and inside the clip |
+| `vrs_trimPlayheadColor` | color | Playhead line |
+| `vrs_trimStripHeight` / `vrs_trimHandleWidth` | dimension | Strip height and handle width |
+| `vrs_trimCornerRadius` / `vrs_trimBorderWidth` | dimension | Corners and frame border |
+</details>
+
 <br/>
 
 <a name="compose"></a>
@@ -1361,11 +1468,13 @@ slider.valueFormatter = ValueFormatter.timeOfDay(is24Hour = false)
 | `VRCenteredSlider` | Grows from a center point |
 | `VRDualSlider` | Two free thumbs with their own colors |
 | `VRCircularSlider` / `VRCircularRangeSlider` | Dials and gauges, with an optional `centerContent` slot |
+| `VRTrimmer` | Video or audio trimmer with handles and a playhead |
+| `VRRangeInputs` | Min and max text boxes that follow a range slider |
 | `AutoMoveEffect` | Moves values over time |
 
-Styling goes through `VRSliderDefaults`: `style()`, `track()`, `thumb()`, `tooltip()`, `ticks()`, `histogram()` and `circular()`.
+Styling goes through `VRSliderDefaults`: `style()`, `track()`, `thumb()`, `tooltip()`, `ticks()`, `histogram()`, `circular()`, `trimmer()` and `inputs()`.
 
-`VRSlider`, `VRRangeSlider` and `VRMultiRangeSlider` take `scale`; the range sliders also take `maxSeparation` and `rangeDraggable`.
+`VRSlider`, `VRRangeSlider` and `VRMultiRangeSlider` take `scale` and `blockedRanges`; the range sliders also take `maxSeparation` and `rangeDraggable`.
 
 ```kotlin
 VRDualSlider(

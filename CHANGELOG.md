@@ -13,6 +13,9 @@
 - The value bubble floats over the histogram by default, so no empty band is left above the bars. Turn it off with `vrs_tooltipOverHistogram="false"` or `VRSliderDefaults.histogram(tooltipOverlap = false)`.
 - Move the whole range from the keyboard (Shift + arrow keys) and from TalkBack ("Move range forward" and "Move range back" actions).
 - `AutoMoveEffect` takes `valueRange` and `scale`, so auto moves on a logarithmic slider glide evenly along the track.
+- Blocked zones: parts of the track that cannot be picked, drawn as striped bands. `vrs_blockedRanges`, `blockedRanges`.
+- Input boxes for exact values: `bindRangeInputs()` for two EditTexts in Views, `VRRangeInputs` in Compose. Typed values follow the slider's rules. `ValueParser` reads numbers like "$1,200".
+- Trimmer for video and audio: `VRTrimmerView` and `VRTrimmer`, with frames or a waveform, handles, clip drag, a playhead, and minimum and maximum duration. `VideoFrames.load()` reads frames from a video.
 
 ### Changed
 

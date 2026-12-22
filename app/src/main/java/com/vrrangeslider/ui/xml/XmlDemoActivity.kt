@@ -28,12 +28,14 @@ import com.vrrangeslider.R
 import com.vrrangeslider.databinding.ActivityXmlDemoBinding
 import com.vrrangeslider.databinding.ViewSectionHeaderBinding
 import com.vrrangeslider.ui.common.Accent
+import com.vrrangeslider.ui.common.DemoFrames
 import com.vrrangeslider.ui.common.SliderReadouts
 import com.vrrangeslider.ui.common.applyAccent
 import com.vrrangeslider.ui.common.bind
 import com.vrrangeslider.ui.common.showReadout
 import com.vrrangeslider.util.ThumbPhotoLoader
 import com.vrrangeslider.util.applyHero
+import com.vr.rangeslider.views.input.bindRangeInputs
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -123,6 +125,16 @@ class XmlDemoActivity : AppCompatActivity() {
         section(Accent.Marigold, true, headerFileSize, sliderFileSize, R.drawable.ic_stairs, R.string.title_file_size, R.string.type_log, R.string.desc_file_size) {
             SliderReadouts.fileSize.format(it[0])
         }
+        sliderBooking.valueFormatter = SliderReadouts.time
+        section(Accent.Coral, true, headerBooking, sliderBooking, R.drawable.ic_schedule, R.string.title_booking, R.string.type_blocked, R.string.desc_booking) {
+            SliderReadouts.booking(it[0], it[1])
+        }
+        sliderPriceInputs.valueFormatter = SliderReadouts.money
+        section(Accent.Cobalt, true, headerPriceInputs, sliderPriceInputs, R.drawable.ic_payments, R.string.title_price_inputs, R.string.type_inputs, R.string.desc_price_inputs) {
+            SliderReadouts.budget(it[0], it[1])
+        }
+        sliderPriceInputs.bindRangeInputs(inputMinPrice, inputMaxPrice)
+        setupTrimmers()
         setupAutoMove()
         setupGradients()
         setupFloors()
@@ -240,6 +252,48 @@ class XmlDemoActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
         outState.putInt(KEY_PICKING, pickingThumb)
         outState.putStringArray(KEY_PHOTOS, pickedPhotos.map { it?.toString() }.toTypedArray())
+    }
+
+    private fun setupTrimmers() = with(binding) {
+        headerVideoTrim.bind(Accent.Marigold, R.drawable.ic_play, R.string.title_video_trim, R.string.type_trimmer, R.string.desc_video_trim)
+        headerVoiceTrim.bind(Accent.Teal, R.drawable.ic_mic, R.string.title_voice_trim, R.string.type_waveform, R.string.desc_voice_trim)
+        trimmerVideo.frames = DemoFrames.sunset()
+        trimmerVoice.waveform = SliderReadouts.voiceWaveform
+        for ((trimmer, header, title) in listOf(
+            Triple(trimmerVideo, headerVideoTrim, R.string.title_video_trim),
+            Triple(trimmerVoice, headerVoiceTrim, R.string.title_voice_trim),
+        )) {
+            trimmer.valueFormatter = SliderReadouts.clipTime
+            trimmer.contentDescription = getString(title)
+            fun render(animate: Boolean) = header.showReadout(SliderReadouts.trim(trimmer.startValue, trimmer.endValue, trimmer.playhead), animate)
+            render(animate = false)
+            trimmer.addOnTrimChangeListener { _, _, _, fromUser -> render(animate = !fromUser) }
+            trimmer.addOnPlayheadChangeListener { _, _, fromUser -> render(animate = !fromUser) }
+        }
+        val ticker = object : Runnable {
+            var last = 0L
+            override fun run() {
+                val now = android.os.SystemClock.uptimeMillis()
+                val head = trimmerVideo.playhead ?: trimmerVideo.startValue
+                val next = head + (now - last) / 1000f
+                trimmerVideo.playhead = if (next >= trimmerVideo.endValue) trimmerVideo.startValue else next
+                headerVideoTrim.showReadout(SliderReadouts.trim(trimmerVideo.startValue, trimmerVideo.endValue, trimmerVideo.playhead), animate = false)
+                last = now
+                trimmerVideo.postOnAnimation(this)
+            }
+        }
+        var playing = false
+        buttonPlayVideo.setOnClickListener {
+            playing = !playing
+            if (playing) {
+                ticker.last = android.os.SystemClock.uptimeMillis()
+                trimmerVideo.postOnAnimation(ticker)
+            } else {
+                trimmerVideo.removeCallbacks(ticker)
+            }
+            buttonPlayVideo.setText(if (playing) R.string.action_stop else R.string.action_play)
+            buttonPlayVideo.setIconResource(if (playing) R.drawable.ic_stop else R.drawable.ic_play)
+        }
     }
 
     private fun setupDual() = with(binding) {

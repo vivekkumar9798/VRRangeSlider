@@ -160,6 +160,16 @@ class VRRangeSlider(
             spec = spec.copy(rangeDraggable = value)
         }
 
+    /**
+     * Parts of the track that cannot be picked, such as booked time slots. Thumbs stay out of them and a
+     * range never covers one.
+     */
+    var blockedRanges: List<ClosedFloatingPointRange<Float>>
+        get() = spec.blockedRanges
+        set(value) {
+            spec = spec.copy(blockedRanges = value)
+        }
+
     var thumbCollision: ThumbCollision
         get() = spec.collision
         set(value) {
@@ -316,6 +326,10 @@ class VRRangeSlider(
     @get:ColorInt var histogramColor: Int by style(0)
 
     @get:ColorInt var histogramActiveColor: Int by style(0)
+
+    @get:ColorInt var blockedColor: Int by style(0x33E5484D)
+
+    @get:ColorInt var blockedStripeColor: Int by style(0x8CE5484D.toInt())
 
     /** When true (the default) the value bubble floats over the histogram instead of sitting above it. */
     var isTooltipOverHistogram: Boolean by style(true, layout = true)
@@ -585,6 +599,8 @@ class VRRangeSlider(
         histogramColor = a.getColor(R.styleable.VrsRangeSlider_vrs_histogramColor, withAlpha(activeTrackColor, 0.18f))
         histogramActiveColor = a.getColor(R.styleable.VrsRangeSlider_vrs_histogramActiveColor, withAlpha(activeTrackColor, 0.7f))
         isTooltipOverHistogram = a.getBoolean(R.styleable.VrsRangeSlider_vrs_tooltipOverHistogram, true)
+        blockedColor = a.getColor(R.styleable.VrsRangeSlider_vrs_blockedColor, blockedColor)
+        blockedStripeColor = a.getColor(R.styleable.VrsRangeSlider_vrs_blockedStripeColor, blockedStripeColor)
 
         thumbShape = ThumbShape.entries[a.getInt(R.styleable.VrsRangeSlider_vrs_thumbShape, 0)]
         thumbWidth = a.getDimension(R.styleable.VrsRangeSlider_vrs_thumbWidth, thumbWidth)
@@ -662,6 +678,10 @@ class VRRangeSlider(
                 else -> SliderScale.Linear
             },
             rangeDraggable = a.getBoolean(R.styleable.VrsRangeSlider_vrs_rangeDraggable, false),
+            blockedRanges = a.getResourceId(R.styleable.VrsRangeSlider_vrs_blockedRanges, 0)
+                .takeIf { it != 0 }
+                ?.let { id -> readFloatArray(id).chunked(2).filter { it.size == 2 }.map { it[0]..it[1] } }
+                .orEmpty(),
             collision = ThumbCollision.entries[a.getInt(R.styleable.VrsRangeSlider_vrs_thumbCollision, 0)],
             snapMode = SnapMode.entries[a.getInt(R.styleable.VrsRangeSlider_vrs_snapMode, 0)],
             anchorValue = if (a.hasValue(R.styleable.VrsRangeSlider_vrs_anchorValue)) {

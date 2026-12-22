@@ -22,6 +22,7 @@ fun VRSlider(
     discreteValues: List<Float> = emptyList(),
     snapMode: SnapMode = SnapMode.Immediate,
     scale: SliderScale = SliderScale.Linear,
+    blockedRanges: List<ClosedFloatingPointRange<Float>> = emptyList(),
     enabled: Boolean = true,
     orientation: SliderOrientation = SliderOrientation.Horizontal,
     style: VRSliderStyle = VRSliderDefaults.style(),
@@ -30,7 +31,7 @@ fun VRSlider(
     onTrackingStart: (() -> Unit)? = null,
     onTrackingStop: (() -> Unit)? = null,
 ) {
-    val spec = remember(valueRange, stepSize, discreteValues, snapMode, scale) {
+    val spec = remember(valueRange, stepSize, discreteValues, snapMode, scale, blockedRanges) {
         SliderSpec(
             valueFrom = valueRange.start,
             valueTo = valueRange.endInclusive,
@@ -39,6 +40,7 @@ fun VRSlider(
             mode = SliderMode.Single,
             snapMode = snapMode,
             scale = scale,
+            blockedRanges = blockedRanges,
         )
     }
     SliderContent(

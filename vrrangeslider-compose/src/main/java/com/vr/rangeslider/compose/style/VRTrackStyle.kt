@@ -22,4 +22,6 @@ data class VRTrackStyle(
     val highlightActiveRange: Boolean = true,
     val activeImage: Painter? = null,
     val activeImageMode: TrackImageMode = TrackImageMode.Stretch,
+    val blockedColor: Color = Color(0x33E5484D),
+    val blockedStripeColor: Color = Color(0x8CE5484D),
 )

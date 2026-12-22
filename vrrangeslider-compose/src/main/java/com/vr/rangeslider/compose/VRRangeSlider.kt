@@ -27,6 +27,7 @@ fun VRRangeSlider(
     maxSeparation: Float = 0f,
     rangeDraggable: Boolean = false,
     scale: SliderScale = SliderScale.Linear,
+    blockedRanges: List<ClosedFloatingPointRange<Float>> = emptyList(),
     enabled: Boolean = true,
     orientation: SliderOrientation = SliderOrientation.Horizontal,
     style: VRSliderStyle = VRSliderDefaults.style(),
@@ -35,7 +36,7 @@ fun VRRangeSlider(
     onTrackingStart: ((thumbIndex: Int) -> Unit)? = null,
     onTrackingStop: ((thumbIndex: Int) -> Unit)? = null,
 ) {
-    val spec = remember(valueRange, stepSize, discreteValues, minSeparation, collision, snapMode, maxSeparation, rangeDraggable, scale) {
+    val spec = remember(valueRange, stepSize, discreteValues, minSeparation, collision, snapMode, maxSeparation, rangeDraggable, scale, blockedRanges) {
         SliderSpec(
             valueFrom = valueRange.start,
             valueTo = valueRange.endInclusive,
@@ -47,6 +48,7 @@ fun VRRangeSlider(
             snapMode = snapMode,
             maxSeparation = maxSeparation,
             scale = scale,
+            blockedRanges = blockedRanges,
             rangeDraggable = rangeDraggable,
         )
     }

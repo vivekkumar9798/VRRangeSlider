@@ -93,4 +93,27 @@ object SliderReadouts {
         val rest = minutes % 60
         return if (rest == 0) "$hours h" else "$hours h $rest min"
     }
+
+    /** Already booked meeting slots, in minutes from midnight. */
+    val bookedSlots: List<ClosedFloatingPointRange<Float>> = listOf(600f..690f, 780f..840f, 960f..1050f)
+
+    fun booking(start: Float, end: Float) = "${hours(start, end)}, ${duration(start, end)}"
+
+    val clipTime: ValueFormatter = ValueFormatter { seconds ->
+        val total = seconds.roundToInt().coerceAtLeast(0)
+        "%d:%02d".format(total / 60, total % 60)
+    }
+
+    fun trim(start: Float, end: Float, playhead: Float?): String {
+        val length = "${(end - start).roundToInt()} s clip"
+        val head = playhead?.let { ", at ${clipTime.format(it)}" } ?: ""
+        return "${clipTime.format(start)} to ${clipTime.format(end)}, $length$head"
+    }
+
+    /** A made-up voice note: words, short pauses and a quiet gap in the middle. */
+    val voiceWaveform: List<Float> = List(160) { i ->
+        val speech = kotlin.math.abs(kotlin.math.sin(i * 0.9f) * 0.55f + kotlin.math.sin(i * 0.23f) * 0.45f)
+        val pause = if (i % 37 in 30..36 || i in 76..86) 0.08f else 1f
+        (speech * pause).coerceAtLeast(0.05f)
+    }
 }

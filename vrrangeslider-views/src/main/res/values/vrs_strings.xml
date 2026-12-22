@@ -9,4 +9,7 @@
     <string name="vrs_multi_end_thumb_description">Range %1$d end</string>
     <string name="vrs_move_range_forward">Move range forward</string>
     <string name="vrs_move_range_backward">Move range back</string>
+    <string name="vrs_trim_start_description">Trim start</string>
+    <string name="vrs_trim_end_description">Trim end</string>
+    <string name="vrs_playhead_description">Playhead</string>
 </resources>

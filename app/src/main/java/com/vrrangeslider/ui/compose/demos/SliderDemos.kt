@@ -28,6 +28,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -58,6 +60,8 @@ import com.vr.rangeslider.compose.VRCircularRangeSlider
 import com.vr.rangeslider.compose.VRCircularSlider
 import com.vr.rangeslider.compose.VRDualSlider
 import com.vr.rangeslider.compose.VRMultiRangeSlider
+import com.vr.rangeslider.compose.VRRangeInputs
+import com.vr.rangeslider.compose.VRTrimmer
 import com.vr.rangeslider.compose.VRRangeSlider
 import com.vr.rangeslider.compose.VRSlider
 import com.vr.rangeslider.compose.motion.AutoMoveEffect
@@ -87,6 +91,7 @@ import com.vr.rangeslider.core.model.TooltipMode
 import com.vr.rangeslider.core.model.TrackImageMode
 import com.vrrangeslider.R
 import com.vrrangeslider.ui.common.Accent
+import com.vrrangeslider.ui.common.DemoFrames
 import com.vrrangeslider.ui.common.SliderReadouts
 import com.vrrangeslider.ui.compose.components.SliderSection
 import com.vrrangeslider.ui.compose.theme.ShowcaseColors
@@ -118,6 +123,10 @@ object SliderDemos {
         { PriceFilterDemo() },
         { StayDemo() },
         { FileSizeDemo() },
+        { BookingDemo() },
+        { PriceInputsDemo() },
+        { VideoTrimDemo() },
+        { VoiceTrimDemo() },
         { AutoMoveDemo() },
         { GradientsDemo() },
         { FloorsDemo() },
@@ -1143,6 +1152,161 @@ private fun FileSizeDemo() {
                 )
                 formatter = SliderReadouts.fileSize
             },
+        )
+    }
+}
+
+@Composable
+private fun BookingDemo() {
+    var values by rememberSaveable { mutableStateOf(listOf(690f, 750f)) }
+    SliderSection(
+        accent = Accent.Coral,
+        icon = R.drawable.ic_schedule,
+        stringResource(R.string.title_booking),
+        stringResource(R.string.type_blocked),
+        stringResource(R.string.desc_booking),
+        SliderReadouts.booking(values[0], values[1]),
+    ) { drag ->
+        VRRangeSlider(
+            value = values[0]..values[1],
+            onValueChange = { values = listOf(it.start, it.endInclusive) },
+            valueRange = 480f..1200f,
+            stepSize = 15f,
+            minSeparation = 30f,
+            rangeDraggable = true,
+            blockedRanges = SliderReadouts.bookedSlots,
+            contentDescription = stringResource(R.string.title_booking),
+            onTrackingStart = drag.onThumbStart,
+            onTrackingStop = drag.onThumbStop,
+            style = showcaseStyle(primary = ShowcaseColors.Coral, tooltipMode = TooltipMode.WhileDragging) {
+                formatter = SliderReadouts.time
+            },
+        )
+    }
+}
+
+@Composable
+private fun PriceInputsDemo() {
+    var values by rememberSaveable { mutableStateOf(listOf(200f, 900f)) }
+    SliderSection(
+        accent = Accent.Cobalt,
+        icon = R.drawable.ic_payments,
+        stringResource(R.string.title_price_inputs),
+        stringResource(R.string.type_inputs),
+        stringResource(R.string.desc_price_inputs),
+        SliderReadouts.budget(values[0], values[1]),
+    ) { drag ->
+        VRRangeSlider(
+            value = values[0]..values[1],
+            onValueChange = { values = listOf(it.start, it.endInclusive) },
+            valueRange = 0f..2000f,
+            stepSize = 10f,
+            minSeparation = 50f,
+            contentDescription = stringResource(R.string.title_price_inputs),
+            onTrackingStart = drag.onThumbStart,
+            onTrackingStop = drag.onThumbStop,
+            style = showcaseStyle(primary = ShowcaseColors.Cobalt, tooltipMode = TooltipMode.WhileDragging) {
+                formatter = SliderReadouts.money
+            },
+        )
+        Spacer(Modifier.height(12.dp))
+        VRRangeInputs(
+            value = values[0]..values[1],
+            onValueChange = { values = listOf(it.start, it.endInclusive) },
+            valueRange = 0f..2000f,
+            stepSize = 10f,
+            minSeparation = 50f,
+            startLabel = stringResource(R.string.label_min_price),
+            endLabel = stringResource(R.string.label_max_price),
+            prefix = "$",
+            style = VRSliderDefaults.inputs(
+                primary = ShowcaseColors.Cobalt,
+                textColor = MaterialTheme.colorScheme.onSurface,
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun VideoTrimDemo() {
+    val frames = remember { DemoFrames.sunset().map { it.asImageBitmap() } }
+    var clip by rememberSaveable { mutableStateOf(listOf(4f, 16f)) }
+    var head by rememberSaveable { mutableFloatStateOf(7f) }
+    var playing by remember { mutableStateOf(false) }
+    LaunchedEffect(playing) {
+        var last = 0L
+        while (playing) {
+            withFrameNanos { now ->
+                if (last != 0L) {
+                    val next = head + (now - last) / 1_000_000_000f
+                    head = if (next >= clip[1]) clip[0] else next
+                }
+                last = now
+            }
+        }
+    }
+    SliderSection(
+        accent = Accent.Marigold,
+        icon = R.drawable.ic_play,
+        stringResource(R.string.title_video_trim),
+        stringResource(R.string.type_trimmer),
+        stringResource(R.string.desc_video_trim),
+        SliderReadouts.trim(clip[0], clip[1], head),
+    ) {
+        VRTrimmer(
+            value = clip[0]..clip[1],
+            onValueChange = { clip = listOf(it.start, it.endInclusive) },
+            valueRange = 0f..30f,
+            frames = frames,
+            playhead = head,
+            onPlayheadChange = { head = it },
+            minDuration = 3f,
+            maxDuration = 20f,
+            formatter = SliderReadouts.clipTime,
+            contentDescription = stringResource(R.string.title_video_trim),
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+        )
+        Spacer(Modifier.height(12.dp))
+        Button(onClick = { playing = !playing }) {
+            Icon(painterResource(if (playing) R.drawable.ic_stop else R.drawable.ic_play), contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(if (playing) R.string.action_stop else R.string.action_play))
+        }
+    }
+}
+
+@Composable
+private fun VoiceTrimDemo() {
+    var clip by rememberSaveable { mutableStateOf(listOf(6f, 30f)) }
+    var head by rememberSaveable { mutableFloatStateOf(12f) }
+    SliderSection(
+        accent = Accent.Teal,
+        icon = R.drawable.ic_mic,
+        stringResource(R.string.title_voice_trim),
+        stringResource(R.string.type_waveform),
+        stringResource(R.string.desc_voice_trim),
+        SliderReadouts.trim(clip[0], clip[1], head),
+    ) {
+        VRTrimmer(
+            value = clip[0]..clip[1],
+            onValueChange = { clip = listOf(it.start, it.endInclusive) },
+            valueRange = 0f..48f,
+            waveform = SliderReadouts.voiceWaveform,
+            playhead = head,
+            onPlayheadChange = { head = it },
+            minDuration = 2f,
+            stepSize = 0.5f,
+            formatter = SliderReadouts.clipTime,
+            contentDescription = stringResource(R.string.title_voice_trim),
+            style = VRSliderDefaults.trimmer(
+                handleColor = ShowcaseColors.Teal,
+                gripColor = Color.White.copy(alpha = 0.85f),
+                stripColor = ShowcaseColors.Ink,
+                waveformActiveColor = Color(0xFF7FE0C4),
+                stripHeight = 48.dp,
+            ),
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
         )
     }
 }
