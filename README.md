@@ -18,12 +18,12 @@
 
 <br/>
 
-<img src="docs/readme/features.svg" width="100%" alt="19 slider types, XML and Compose, smooth gradients, photo thumbs, circular dials, auto move, animation presets, accessible, pure Kotlin, histogram, range drag and limits, log and custom scales, blocked zones, input boxes, media trimmer" />
+<img src="docs/readme/features.svg" width="100%" alt="19 slider types, XML and Compose, smooth gradients, photo thumbs, circular dials, auto move, animation presets, accessible, pure Kotlin, histogram, range drag and limits, log and custom scales, blocked zones, input boxes, media trimmer, markers and haptics, range label, dial markers" />
 
 <a name="download"></a>
 <img src="docs/readme/header-download.svg" width="100%" alt="Download" />
 
-> **Latest: 1.2.0.** Adds markers with snapping, a buzz when a drag hits a limit, and Home, End and Page keys. 1.1.0 brought the histogram, range drag, scales, blocked zones, input boxes and the trimmer.
+> **Latest: 1.2.0.** Adds markers with snapping, a buzz when a drag hits a limit, and Home, End and Page keys. On `main` and coming in the next release: a range label under each range, and markers on circular dials. 1.1.0 brought the histogram, range drag, scales, blocked zones, input boxes and the trimmer.
 
 **Step 1.** Add JitPack to `settings.gradle.kts`
 
@@ -133,6 +133,7 @@ implementation(libs.vrrangeslider.compose)
 | Cut a part of a video or voice note | [Trimmer](docs/FEATURES.md#trimmer) |
 | Show reference points like "Average" | [Markers](docs/FEATURES.md#markers) |
 | Show how long the range is | [Range label](docs/FEATURES.md#range-label) |
+| Mark points on a dial, like "Eco" or "Comfort" | [Dial markers](docs/FEATURES.md#markers) |
 
 <br/>
 
