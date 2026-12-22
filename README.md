@@ -23,7 +23,7 @@
 <a name="download"></a>
 <img src="docs/readme/header-download.svg" width="100%" alt="Download" />
 
-> **Latest: 1.2.0.** Adds markers with snapping, a buzz when a drag hits a limit, and Home, End and Page keys. On `main` and coming in the next release: a range label under each range, and markers on circular dials. 1.1.0 brought the histogram, range drag, scales, blocked zones, input boxes and the trimmer.
+> **Latest: 1.3.0.** Adds a range label under each range, such as "1 h 30 min", and markers with snapping and limit haptics on circular dials. 1.2.0 brought markers, limit haptics and jump keys; 1.1.0 brought the histogram, range drag, scales, blocked zones, input boxes and the trimmer.
 
 **Step 1.** Add JitPack to `settings.gradle.kts`
 
@@ -41,8 +41,8 @@ dependencyResolutionManagement {
 
 ```kotlin
 dependencies {
-    implementation("com.github.vivekkumar9798.VRRangeSlider:vrrangeslider-views:1.2.0")
-    implementation("com.github.vivekkumar9798.VRRangeSlider:vrrangeslider-compose:1.2.0")
+    implementation("com.github.vivekkumar9798.VRRangeSlider:vrrangeslider-views:1.3.0")
+    implementation("com.github.vivekkumar9798.VRRangeSlider:vrrangeslider-compose:1.3.0")
 }
 ```
 
@@ -57,8 +57,8 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.vivekkumar9798.VRRangeSlider:vrrangeslider-views:1.2.0'
-    implementation 'com.github.vivekkumar9798.VRRangeSlider:vrrangeslider-compose:1.2.0'
+    implementation 'com.github.vivekkumar9798.VRRangeSlider:vrrangeslider-views:1.3.0'
+    implementation 'com.github.vivekkumar9798.VRRangeSlider:vrrangeslider-compose:1.3.0'
 }
 ```
 </details>
@@ -68,7 +68,7 @@ dependencies {
 
 ```toml
 [versions]
-vrrangeslider = "1.2.0"
+vrrangeslider = "1.3.0"
 
 [libraries]
 vrrangeslider-views = { module = "com.github.vivekkumar9798.VRRangeSlider:vrrangeslider-views", version.ref = "vrrangeslider" }
