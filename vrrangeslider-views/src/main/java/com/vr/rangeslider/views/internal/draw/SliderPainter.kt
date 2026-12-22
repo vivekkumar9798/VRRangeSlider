@@ -14,6 +14,7 @@ import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.os.Build
 import com.vr.rangeslider.core.color.SmoothGradientCache
+import com.vr.rangeslider.core.layout.Histogram
 import com.vr.rangeslider.core.layout.SliderGeometry
 import com.vr.rangeslider.core.layout.SliderMetrics
 import com.vr.rangeslider.core.model.GradientSpan
@@ -68,6 +69,9 @@ internal class SliderPainter(private val slider: VRRangeSlider) {
             tickLabelHeight = labelHeight,
             tickLabelMargin = tickLabelMargin,
             tickLabelPosition = tickLabelPosition,
+            histogramHeight = if (histogram.isNotEmpty()) histogramHeight else 0f,
+            histogramMargin = histogramMargin,
+            tooltipOverHistogram = isTooltipOverHistogram,
         )
     }
 
@@ -105,12 +109,71 @@ internal class SliderPainter(private val slider: VRRangeSlider) {
     fun draw(canvas: Canvas, g: SliderGeometry) = with(slider) {
         text.typeface = typeface
         val alpha = if (isEnabled) 1f else DISABLED_ALPHA
+        drawHistogram(canvas, g, alpha)
         drawInactiveTrack(canvas, g, alpha)
         val segments = spec.activeSegments(visual)
         segments.forEachIndexed { index, segment -> drawSegment(canvas, g, index, segment, alpha) }
+        drawBlockedZones(canvas, g, alpha)
         drawTicks(canvas, g, alpha)
         for (thumb in thumbIndices) drawThumb(canvas, thumb, g, alpha)
         drawTooltips(canvas, g, alpha)
+    }
+
+    private fun VRRangeSlider.drawHistogram(canvas: Canvas, g: SliderGeometry, alpha: Float) {
+        val data = histogram
+        if (data.isEmpty()) return
+        val count = data.size
+        val max = data.max()
+        fill.shader = null
+        for (index in 0 until count) {
+            val level = Histogram.level(data, index, max)
+            if (level <= 0f) continue
+            val a = g.xAt(Histogram.barStart(index, count))
+            val b = g.xAt(Histogram.barEnd(index, count))
+            val left = min(a, b) + histogramBarSpacing / 2f
+            val right = max(a, b) - histogramBarSpacing / 2f
+            if (right <= left) continue
+            val selected = Histogram.isSelected(spec, visual, index, count)
+            fill.color = fade(if (selected) histogramActiveColor else histogramColor, alpha)
+            rect.set(left, g.histogramBottom - g.histogramHeight * level, right, g.histogramBottom)
+            val radius = min(histogramCornerRadius, (right - left) / 2f)
+            canvas.drawRoundRect(rect, radius, radius, fill)
+        }
+    }
+
+    /** Blocked zones: a tinted band with diagonal stripes, so they read as "not available" without color alone. */
+    private fun VRRangeSlider.drawBlockedZones(canvas: Canvas, g: SliderGeometry, alpha: Float) {
+        val zones = spec.blockedZones
+        if (zones.isEmpty()) return
+        val height = max(trackHeight, activeTrackHeight ?: trackHeight)
+        val radius = if (trackCornerRadius >= 0f) trackCornerRadius else height / 2f
+        val top = g.centerY - height / 2f
+        val gap = max(height * 0.9f, 4f)
+        fill.shader = null
+        stroke.shader = null
+        stroke.strokeWidth = max(height * 0.25f, 1.5f)
+        stroke.strokeCap = Paint.Cap.BUTT
+        stroke.color = fade(blockedStripeColor, alpha)
+        fill.color = fade(blockedColor, alpha)
+        for (zone in zones) {
+            val a = g.xAt(spec.fractionOf(zone.start))
+            val b = g.xAt(spec.fractionOf(zone.endInclusive))
+            val left = min(a, b)
+            val width = max(max(a, b) - left, height)
+            rect.set(left, top, left + width, top + height)
+            val r = min(radius, width / 2f)
+            canvas.drawRoundRect(rect, r, r, fill)
+            path.reset()
+            path.addRoundRect(rect, r, r, Path.Direction.CW)
+            canvas.save()
+            canvas.clipPath(path)
+            var x = left - height
+            while (x < left + width + height) {
+                canvas.drawLine(x, top + height, x + height, top, stroke)
+                x += gap
+            }
+            canvas.restore()
+        }
     }
 
     private fun VRRangeSlider.drawInactiveTrack(canvas: Canvas, g: SliderGeometry, alpha: Float) {

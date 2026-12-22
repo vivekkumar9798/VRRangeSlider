@@ -8,6 +8,7 @@ import com.vr.rangeslider.compose.style.VRSliderDefaults
 import com.vr.rangeslider.compose.style.VRSliderStyle
 import com.vr.rangeslider.core.model.SliderMode
 import com.vr.rangeslider.core.model.SliderOrientation
+import com.vr.rangeslider.core.model.SliderScale
 import com.vr.rangeslider.core.model.SliderSpec
 import com.vr.rangeslider.core.model.SnapMode
 
@@ -20,6 +21,8 @@ fun VRSlider(
     stepSize: Float = 0f,
     discreteValues: List<Float> = emptyList(),
     snapMode: SnapMode = SnapMode.Immediate,
+    scale: SliderScale = SliderScale.Linear,
+    blockedRanges: List<ClosedFloatingPointRange<Float>> = emptyList(),
     enabled: Boolean = true,
     orientation: SliderOrientation = SliderOrientation.Horizontal,
     style: VRSliderStyle = VRSliderDefaults.style(),
@@ -28,7 +31,7 @@ fun VRSlider(
     onTrackingStart: (() -> Unit)? = null,
     onTrackingStop: (() -> Unit)? = null,
 ) {
-    val spec = remember(valueRange, stepSize, discreteValues, snapMode) {
+    val spec = remember(valueRange, stepSize, discreteValues, snapMode, scale, blockedRanges) {
         SliderSpec(
             valueFrom = valueRange.start,
             valueTo = valueRange.endInclusive,
@@ -36,6 +39,8 @@ fun VRSlider(
             discreteValues = discreteValues,
             mode = SliderMode.Single,
             snapMode = snapMode,
+            scale = scale,
+            blockedRanges = blockedRanges,
         )
     }
     SliderContent(

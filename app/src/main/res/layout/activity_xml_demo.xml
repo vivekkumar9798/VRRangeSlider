@@ -768,6 +768,279 @@
                     android:orientation="vertical">
 
                     <include
+                        android:id="@+id/headerPriceFilter"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderPriceFilter"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:vrs_activeTrackColor="@color/violet"
+                        app:vrs_endValue="320"
+                        app:vrs_histogram="@array/price_histogram"
+                        app:vrs_histogramHeight="56dp"
+                        app:vrs_labelPrefix="$"
+                        app:vrs_minSeparation="20"
+                        app:vrs_rangeDraggable="true"
+                        app:vrs_startValue="120"
+                        app:vrs_stepSize="10"
+                        app:vrs_trackHeight="4dp"
+                        app:vrs_valueFrom="0"
+                        app:vrs_valueTo="720" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerStay"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderStay"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:vrs_activeTrackColor="@color/teal"
+                        app:vrs_endValue="10"
+                        app:vrs_labelPrefix="Day "
+                        app:vrs_maxSeparation="14"
+                        app:vrs_minSeparation="1"
+                        app:vrs_rangeDraggable="true"
+                        app:vrs_startValue="3"
+                        app:vrs_stepSize="1"
+                        app:vrs_valueFrom="1"
+                        app:vrs_valueTo="60" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerFileSize"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderFileSize"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:vrs_gradientPreset="ember"
+                        app:vrs_mode="single"
+                        app:vrs_value="250"
+                        app:vrs_valueFrom="1"
+                        app:vrs_valueScale="logarithmic"
+                        app:vrs_valueTo="10240" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerBooking"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderBooking"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:vrs_blockedRanges="@array/booked_slots"
+                        app:vrs_endValue="750"
+                        app:vrs_minSeparation="30"
+                        app:vrs_rangeDraggable="true"
+                        app:vrs_startValue="690"
+                        app:vrs_stepSize="15"
+                        app:vrs_valueFrom="480"
+                        app:vrs_valueTo="1200" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerPriceInputs"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRRangeSlider
+                        android:id="@+id/sliderPriceInputs"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:vrs_endValue="900"
+                        app:vrs_minSeparation="50"
+                        app:vrs_startValue="200"
+                        app:vrs_stepSize="10"
+                        app:vrs_valueFrom="0"
+                        app:vrs_valueTo="2000" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="12dp"
+                            android:layout_weight="1"
+                            android:hint="@string/label_min_price"
+                            app:prefixText="$">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/inputMinPrice"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:imeOptions="actionNext"
+                                android:inputType="numberDecimal"
+                                android:maxLines="1" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:hint="@string/label_max_price"
+                            app:prefixText="$">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/inputMaxPrice"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:imeOptions="actionDone"
+                                android:inputType="numberDecimal"
+                                android:maxLines="1" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerVideoTrim"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRTrimmerView
+                        android:id="@+id/trimmerVideo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        app:vrs_trimEnd="16"
+                        app:vrs_trimFrom="0"
+                        app:vrs_trimMaxDuration="20"
+                        app:vrs_trimMinDuration="3"
+                        app:vrs_trimPlayhead="7"
+                        app:vrs_trimStart="4"
+                        app:vrs_trimTo="30" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/buttonPlayVideo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/action_play"
+                        app:icon="@drawable/ic_play" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerVoiceTrim"
+                        layout="@layout/view_section_header" />
+
+                    <com.vr.rangeslider.views.VRTrimmerView
+                        android:id="@+id/trimmerVoice"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        app:vrs_trimEnd="30"
+                        app:vrs_trimFrom="0"
+                        app:vrs_trimGripColor="#D9FFFFFF"
+                        app:vrs_trimHandleColor="@color/teal"
+                        app:vrs_trimMinDuration="2"
+                        app:vrs_trimPlayhead="12"
+                        app:vrs_trimStart="6"
+                        app:vrs_trimStepSize="0.5"
+                        app:vrs_trimStripColor="#FF141B2D"
+                        app:vrs_trimStripHeight="48dp"
+                        app:vrs_trimTo="48"
+                        app:vrs_trimWaveformActiveColor="#FF7FE0C4" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Showcase.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
                         android:id="@+id/headerAuto"
                         layout="@layout/view_section_header" />
 

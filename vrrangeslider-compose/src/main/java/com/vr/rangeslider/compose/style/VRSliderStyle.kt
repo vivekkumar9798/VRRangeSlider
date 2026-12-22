@@ -14,6 +14,7 @@ data class VRSliderStyle(
     val hapticFeedback: Boolean = true,
     val animation: SliderAnimation = SliderAnimation.Smooth,
     val animationDurationMillis: Int? = null,
+    val histogram: VRHistogramStyle? = null,
 ) {
     val resolvedDurationMillis: Int get() = animationDurationMillis ?: animation.durationMillis
 }

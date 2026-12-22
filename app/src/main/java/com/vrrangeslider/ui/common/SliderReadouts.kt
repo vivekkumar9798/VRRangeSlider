@@ -63,6 +63,28 @@ object SliderReadouts {
 
     val feePercent: ValueFormatter = ValueFormatter.decimal("0").withSuffix("%")
 
+    fun stay(start: Float, end: Float): String {
+        val nights = (end - start).roundToInt()
+        return "Day ${start.roundToInt()} to ${end.roundToInt()}, $nights night${if (nights == 1) "" else "s"}"
+    }
+
+    val fileSize: ValueFormatter = ValueFormatter { mb ->
+        when {
+            mb >= 1024f -> "%.1f GB".format(mb / 1024f)
+            mb >= 10f -> "${mb.roundToInt()} MB"
+            else -> "%.1f MB".format(mb)
+        }
+    }
+
+    /** Stays per price band, a skewed bell shape that ends in a long tail. */
+    val priceHistogram: List<Float> = List(36) { i ->
+        val x = i / 35f
+        val bell = kotlin.math.exp(-((x - 0.3f) * (x - 0.3f)) / 0.03f)
+        val tail = 0.25f * kotlin.math.exp(-x * 2.5f)
+        val wobble = 0.08f * kotlin.math.sin(i * 1.7f)
+        (bell + tail + wobble).coerceAtLeast(0.04f)
+    }
+
     fun plain(start: Float, end: Float) = "${start.roundToInt()} to ${end.roundToInt()}"
 
     fun duration(start: Float, end: Float): String {
@@ -70,5 +92,28 @@ object SliderReadouts {
         val hours = minutes / 60
         val rest = minutes % 60
         return if (rest == 0) "$hours h" else "$hours h $rest min"
+    }
+
+    /** Already booked meeting slots, in minutes from midnight. */
+    val bookedSlots: List<ClosedFloatingPointRange<Float>> = listOf(600f..690f, 780f..840f, 960f..1050f)
+
+    fun booking(start: Float, end: Float) = "${hours(start, end)}, ${duration(start, end)}"
+
+    val clipTime: ValueFormatter = ValueFormatter { seconds ->
+        val total = seconds.roundToInt().coerceAtLeast(0)
+        "%d:%02d".format(total / 60, total % 60)
+    }
+
+    fun trim(start: Float, end: Float, playhead: Float?): String {
+        val length = "${(end - start).roundToInt()} s clip"
+        val head = playhead?.let { ", at ${clipTime.format(it)}" } ?: ""
+        return "${clipTime.format(start)} to ${clipTime.format(end)}, $length$head"
+    }
+
+    /** A made-up voice note: words, short pauses and a quiet gap in the middle. */
+    val voiceWaveform: List<Float> = List(160) { i ->
+        val speech = kotlin.math.abs(kotlin.math.sin(i * 0.9f) * 0.55f + kotlin.math.sin(i * 0.23f) * 0.45f)
+        val pause = if (i % 37 in 30..36 || i in 76..86) 0.08f else 1f
+        (speech * pause).coerceAtLeast(0.05f)
     }
 }

@@ -44,6 +44,9 @@ internal fun sliderMetrics(
         tickLabelHeight = labelHeight,
         tickLabelMargin = ticks.labelMargin.toPx(),
         tickLabelPosition = ticks.labelPosition,
+        histogramHeight = style.histogram?.takeIf { it.values.isNotEmpty() }?.height?.toPx() ?: 0f,
+        histogramMargin = style.histogram?.margin?.toPx() ?: 0f,
+        tooltipOverHistogram = style.histogram?.tooltipOverlap ?: true,
     )
 }
 

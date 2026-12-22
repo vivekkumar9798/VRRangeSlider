@@ -17,6 +17,10 @@ data class SliderMetrics(
     val tickLabelHeight: Float,
     val tickLabelMargin: Float,
     val tickLabelPosition: TickLabelPosition = TickLabelPosition.Below,
+    val histogramHeight: Float = 0f,
+    val histogramMargin: Float = 0f,
+    /** Lets the value bubble float over the histogram instead of reserving room above it. */
+    val tooltipOverHistogram: Boolean = true,
 ) {
     val thumbHalfExtent: Float
         get() = max(max(thumbWidth * thumbPressedScale, haloRadius * 2f), touchTargetSize) / 2f
@@ -30,6 +34,20 @@ data class SliderMetrics(
     private val tooltipBand: Float
         get() = if (tooltipHeight > 0f) tooltipHeight + tooltipMargin else 0f
 
+    /** Distance from the track center to the top of the histogram bars, or 0 without a histogram. */
+    val histogramReach: Float
+        get() = if (histogramHeight > 0f) thumbHeight * thumbPressedScale / 2f + histogramMargin + histogramHeight else 0f
+
+    /** Room the histogram needs above the thumb band. */
+    val histogramExtra: Float
+        get() = max(0f, histogramReach - thumbBand / 2f)
+
+    /** True when the bubble shares the space above the thumbs with the histogram. */
+    val tooltipOverlapsHistogram: Boolean
+        get() = tooltipOverHistogram && histogramExtra > 0f &&
+            !(tickLabelPosition == TickLabelPosition.Above && tickLabelHeight > 0f)
+
     val contentHeight: Float
-        get() = tooltipBand + thumbBand + tickLabelBand
+        get() = (if (tooltipOverlapsHistogram) max(tooltipBand, histogramExtra) else tooltipBand + histogramExtra) +
+            thumbBand + tickLabelBand
 }

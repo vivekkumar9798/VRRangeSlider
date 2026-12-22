@@ -44,7 +44,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -63,6 +66,7 @@ import com.vr.rangeslider.compose.style.VRSliderStyle
 import com.vr.rangeslider.core.engine.DragSession
 import com.vr.rangeslider.core.engine.ThumbPicker
 import com.vr.rangeslider.core.layout.SliderGeometry
+import com.vr.rangeslider.core.model.SliderMode
 import com.vr.rangeslider.core.model.SliderOrientation
 import com.vr.rangeslider.core.model.SliderSpec
 import com.vr.rangeslider.core.model.TooltipMode
@@ -102,24 +106,26 @@ internal fun SliderContent(
     val easing = remember(animation) { Easing { animation.transform(it) } }
     val colorEasing = remember { CubicBezierEasing(0.4f, 0f, 0.2f, 1f) }
     val duration = style.resolvedDurationMillis
-    val positions = remember(thumbCount) { List(thumbCount) { Animatable(normalized[it]) } }
+    // Thumb positions animate as track fractions, so they move at an even speed on any scale.
+    val positions = remember(thumbCount) { List(thumbCount) { Animatable(spec.fractionOf(normalized[it])) } }
     val press = remember(thumbCount) { List(thumbCount) { Animatable(0f) } }
     val tooltip = remember(thumbCount) { List(thumbCount) { Animatable(0f) } }
 
     val state = remember { SliderDrawState() }
     var dragVisual by remember { mutableStateOf<List<Float>?>(null) }
     var activeThumb by remember { mutableStateOf<Int?>(null) }
+    var activeRange by remember { mutableStateOf<Int?>(null) }
     var hasBeenTouched by rememberSaveable { mutableStateOf(false) }
     val focusedThumbs = remember { mutableStateListOf<Int>() }
 
     for (index in 0 until thumbCount) {
         key(index) {
-            val target = normalized[index]
+            val target = spec.fractionOf(normalized[index])
             val dragging = dragVisual != null
             LaunchedEffect(target, dragging) {
                 if (!dragging) positions[index].animateTo(target, tween(duration, easing = easing))
             }
-            val pressed = activeThumb == index
+            val pressed = activeThumb == index || (activeRange != null && activeRange == index / 2)
             LaunchedEffect(pressed) { press[index].animateTo(if (pressed) 1f else 0f, tween(duration, easing = easing)) }
             val showTooltip = when (style.tooltip.mode) {
                 TooltipMode.Never -> false
@@ -144,7 +150,7 @@ internal fun SliderContent(
         }
     }
 
-    fun visualValues(): List<Float> = dragVisual ?: positions.map { it.value }
+    fun visualValues(): List<Float> = dragVisual ?: positions.map { currentSpec.valueAt(it.value) }
 
     fun startTracking(thumb: Int) {
         activeThumb = thumb
@@ -155,6 +161,7 @@ internal fun SliderContent(
     fun stopTracking() {
         val thumb = activeThumb ?: return
         activeThumb = null
+        activeRange = null
         currentOnStop?.invoke(thumb)
         currentOnFinished?.invoke()
     }
@@ -167,13 +174,20 @@ internal fun SliderContent(
         }
     }
 
-    fun adjust(thumb: Int, target: Float): Boolean {
-        val next = currentSpec.moveThumb(currentValues, thumb, target)
+    fun adjustTo(next: List<Float>): Boolean {
         if (next == currentValues) return false
         hasBeenTouched = true
         emit(next)
         currentOnFinished?.invoke()
         return true
+    }
+
+    fun adjust(thumb: Int, target: Float): Boolean = adjustTo(currentSpec.moveThumb(currentValues, thumb, target))
+
+    fun stepRange(thumb: Int, direction: Int): Boolean {
+        val s = currentSpec
+        if (!s.rangeDraggable) return false
+        return adjustTo(s.stepRange(currentValues, s.rangeIndexOf(thumb), direction))
     }
 
     val vertical = orientation == SliderOrientation.Vertical
@@ -184,17 +198,21 @@ internal fun SliderContent(
             val g = state.geometry ?: return@awaitEachGesture
             if (g.trackWidth <= 0f) return@awaitEachGesture
             val sliderSpec = currentSpec
-            fun valueAt(position: Offset) = sliderSpec.valueAt(g.fractionAt(g.alongAxis(position.x, position.y)))
-            val downValue = valueAt(down.position)
-            val hitRadius = state.touchSizePx / 2f / g.trackWidth * sliderSpec.span
-            val pick = ThumbPicker.pick(sliderSpec, currentValues, downValue, hitRadius)
+            fun fractionAt(position: Offset) = g.fractionAt(g.alongAxis(position.x, position.y))
+            val downFraction = fractionAt(down.position)
+            val downValue = sliderSpec.valueAt(downFraction)
+            val hitFraction = state.touchSizePx / 2f / g.trackWidth
+            val grabFraction = state.thumbWidthPx / 2f / g.trackWidth
+            val pick = ThumbPicker.pickAt(sliderSpec, currentValues, downFraction, hitFraction, grabFraction)
             val grabbed = currentValues[pick.thumbIndex ?: pick.candidates.first]
-            var offset = if (pick.isOnThumb) grabbed - downValue else 0f
+            var offset = if (pick.isOnThumb) sliderSpec.fractionOf(grabbed) - downFraction else 0f
+            fun valueAt(position: Offset) = sliderSpec.valueAt(fractionAt(position) + offset)
             var session: DragSession? = null
 
             fun begin(startValue: Float) {
                 session = DragSession(sliderSpec, currentValues, pick, startValue).also { s ->
                     dragVisual = currentValues
+                    activeRange = s.rangeIndex
                     s.thumbIndex?.let(::startTracking)
                 }
             }
@@ -202,7 +220,7 @@ internal fun SliderContent(
             fun dragTo(position: Offset) {
                 val s = session ?: return
                 val hadThumb = s.thumbIndex != null
-                val changed = s.dragTo(valueAt(position) + offset)
+                val changed = s.dragTo(valueAt(position))
                 val thumb = s.thumbIndex
                 if (!hadThumb && thumb != null) startTracking(thumb)
                 dragVisual = s.visual
@@ -210,7 +228,7 @@ internal fun SliderContent(
             }
 
             if (pick.isOnThumb) {
-                begin(downValue + offset)
+                begin(sliderSpec.valueAt(downFraction + offset))
                 down.consume()
             } else {
                 val slop = if (vertical) {
@@ -242,7 +260,7 @@ internal fun SliderContent(
             if (final != null) {
                 val shown = dragVisual ?: final
                 scope.launch {
-                    shown.forEachIndexed { index, value -> positions.getOrNull(index)?.snapTo(value) }
+                    shown.forEachIndexed { index, value -> positions.getOrNull(index)?.snapTo(sliderSpec.fractionOf(value)) }
                     dragVisual = null
                 }
             }
@@ -294,6 +312,12 @@ internal fun SliderContent(
                             )
                             if (!enabled) disabled()
                             setProgress { target -> enabled && adjust(index, target) }
+                            if (enabled && spec.rangeDraggable && spec.mode == SliderMode.Range) {
+                                customActions = listOf(
+                                    CustomAccessibilityAction("Move range forward") { stepRange(index, +1) },
+                                    CustomAccessibilityAction("Move range back") { stepRange(index, -1) },
+                                )
+                            }
                         }
                         .onFocusChanged { if (it.isFocused) focusedThumbs += index else focusedThumbs -= index }
                         .onKeyEvent { event ->
@@ -306,7 +330,9 @@ internal fun SliderContent(
                                 else -> 0
                             }
                             if (direction == 0) return@onKeyEvent false
-                            adjust(index, currentSpec.stepFrom(currentValues[index], direction))
+                            if (!(event.isShiftPressed && stepRange(index, direction))) {
+                                adjust(index, currentSpec.stepFrom(currentValues[index], direction))
+                            }
                             true
                         }
                         .focusable(enabled),
@@ -331,6 +357,7 @@ internal fun SliderContent(
         )
         state.geometry = geometry
         state.touchSizePx = metrics.touchTargetSize
+        state.thumbWidthPx = metrics.thumbWidth
         val touch = metrics.touchTargetSize.roundToInt()
         val placeables = measurables.map { it.measure(Constraints.fixed(touch, touch)) }
         layout(width, height) {

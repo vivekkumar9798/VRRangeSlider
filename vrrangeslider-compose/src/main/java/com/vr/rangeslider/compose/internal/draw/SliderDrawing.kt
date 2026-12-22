@@ -30,6 +30,7 @@ import androidx.compose.ui.text.drawText
 import com.vr.rangeslider.compose.internal.layout.HIGHLIGHT_SCALE
 import com.vr.rangeslider.compose.internal.layout.widestTickLabel
 import com.vr.rangeslider.compose.style.VRSliderStyle
+import com.vr.rangeslider.core.layout.Histogram
 import com.vr.rangeslider.core.layout.SliderGeometry
 import com.vr.rangeslider.core.model.GradientSpan
 import com.vr.rangeslider.core.model.SliderMode
@@ -38,6 +39,7 @@ import com.vr.rangeslider.core.model.ThumbShape
 import com.vr.rangeslider.core.model.TickLabelPosition
 import com.vr.rangeslider.core.model.TooltipMode
 import com.vr.rangeslider.core.model.TrackImageMode
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -58,8 +60,10 @@ internal fun DrawScope.drawSlider(
 ) {
     val alpha = if (enabled) 1f else DISABLED_ALPHA
     val scene = Scene(geometry, spec, values, visual, style, enabled, alpha, press, tooltip, rangeColors, textMeasurer)
+    drawHistogram(scene)
     drawInactiveTrack(scene)
     spec.activeSegments(visual).forEachIndexed { index, segment -> drawSegment(scene, index, segment) }
+    drawBlockedZones(scene)
     drawTicks(scene)
     for (index in visual.indices) drawThumb(scene, index, index in focused)
     drawTooltips(scene)
@@ -93,6 +97,35 @@ private class Scene(
         }
 }
 
+private fun DrawScope.drawHistogram(scene: Scene) {
+    val histogram = scene.style.histogram ?: return
+    val data = histogram.values
+    if (data.isEmpty()) return
+    val g = scene.g
+    val count = data.size
+    val max = data.maxOf { it }
+    val spacing = histogram.barSpacing.toPx()
+    val radius = histogram.cornerRadius.toPx()
+    for (index in 0 until count) {
+        val level = Histogram.level(data, index, max)
+        if (level <= 0f) continue
+        val a = g.xAt(Histogram.barStart(index, count))
+        val b = g.xAt(Histogram.barEnd(index, count))
+        val left = min(a, b) + spacing / 2f
+        val width = max(a, b) - spacing / 2f - left
+        if (width <= 0f) continue
+        val height = g.histogramHeight * level
+        val selected = Histogram.isSelected(scene.spec, scene.visual, index, count)
+        drawRoundRect(
+            color = if (selected) histogram.activeColor else histogram.color,
+            topLeft = Offset(left, g.histogramBottom - height),
+            size = Size(width, height),
+            cornerRadius = CornerRadius(min(radius, width / 2f)),
+            alpha = scene.alpha,
+        )
+    }
+}
+
 private fun DrawScope.drawInactiveTrack(scene: Scene) {
     val track = scene.style.track
     val height = track.height.toPx()
@@ -104,6 +137,40 @@ private fun DrawScope.drawInactiveTrack(scene: Scene) {
         cornerRadius = CornerRadius(radius),
         alpha = scene.alpha,
     )
+}
+
+/** Blocked zones: a tinted band with diagonal stripes, so they read as "not available" without color alone. */
+private fun DrawScope.drawBlockedZones(scene: Scene) {
+    val zones = scene.spec.blockedZones
+    if (zones.isEmpty()) return
+    val track = scene.style.track
+    val g = scene.g
+    val height = max(track.height.toPx(), (track.activeHeight ?: track.height).toPx())
+    val radius = track.cornerRadius?.toPx() ?: (height / 2f)
+    val top = g.centerY - height / 2f
+    val stripeGap = max(height * 0.9f, 4f)
+    val stripeWidth = max(height * 0.25f, 1.5f)
+    for (zone in zones) {
+        val a = g.xAt(scene.spec.fractionOf(zone.start))
+        val b = g.xAt(scene.spec.fractionOf(zone.endInclusive))
+        val left = min(a, b)
+        val width = max(abs(b - a), height)
+        val rect = RoundRect(left, top, left + width, top + height, CornerRadius(min(radius, width / 2f)))
+        drawPath(Path().apply { addRoundRect(rect) }, track.blockedColor, alpha = scene.alpha)
+        clipPath(Path().apply { addRoundRect(rect) }) {
+            var x = left - height
+            while (x < left + width + height) {
+                drawLine(
+                    color = track.blockedStripeColor,
+                    start = Offset(x, top + height),
+                    end = Offset(x + height, top),
+                    strokeWidth = stripeWidth,
+                    alpha = scene.alpha,
+                )
+                x += stripeGap
+            }
+        }
+    }
 }
 
 private fun DrawScope.drawSegment(scene: Scene, rangeIndex: Int, segment: ClosedFloatingPointRange<Float>) {

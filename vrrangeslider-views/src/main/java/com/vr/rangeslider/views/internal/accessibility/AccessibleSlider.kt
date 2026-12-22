@@ -12,5 +12,6 @@ internal interface AccessibleSlider {
     fun describe(index: Int): String
     fun stepThumb(index: Int, direction: Int): Boolean
     fun setThumbFromUser(index: Int, target: Float): Boolean
+    fun stepRange(index: Int, direction: Int): Boolean = false
     fun thumbCenter(index: Int, out: PointF): Boolean
 }

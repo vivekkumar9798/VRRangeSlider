@@ -1110,7 +1110,7 @@ AutoMoveEffect(
 )
 ```
 
-Touching the slider stops auto move. Repeat modes: `Once`, `Restart`, `Reverse`.
+Touching the slider stops auto move. Repeat modes: `Once`, `Restart`, `Reverse`. On a slider with a non-linear scale, pass `valueRange` and `scale` to `AutoMoveEffect` so the thumb glides at an even speed along the track.
 
 ### 🌈 Gradients
 
@@ -1149,6 +1149,154 @@ app:vrs_activeTrackImage="@drawable/stripes"
 app:vrs_activeTrackImageMode="tile"
 ```
 
+### 📊 Histogram above the track
+
+Show how your data is spread, like the number of stays in each price band. Pass one height per bar; bars split the track into equal widths and the ones inside the selection light up.
+
+```xml
+app:vrs_histogram="@array/price_histogram"
+app:vrs_histogramHeight="56dp"
+app:vrs_histogramColor="#297B3FF2"
+app:vrs_histogramActiveColor="#BF7B3FF2"
+```
+
+```kotlin
+slider.histogram = listOf(2f, 5f, 9f, 14f, 9f, 4f)
+
+VRRangeSlider(
+    value = price,
+    onValueChange = { price = it },
+    style = VRSliderDefaults.style(histogram = VRSliderDefaults.histogram(values = counts)),
+)
+```
+
+The value bubble floats over the bars, so no empty band is left above them. Set `vrs_tooltipOverHistogram="false"` or `histogram(tooltipOverlap = false)` to place it above the bars instead. On vertical sliders the bars grow beside the track.
+
+### ↔️ Drag the whole range
+
+Drag between the thumbs to move the range and keep its width. Tapping still moves the nearest thumb, and narrow ranges can be grabbed between the visible thumbs. Shift + arrow keys move the whole range, and TalkBack offers "Move range forward" and "Move range back" actions.
+
+```xml
+app:vrs_rangeDraggable="true"
+```
+
+```kotlin
+VRRangeSlider(value = dates, onValueChange = { dates = it }, rangeDraggable = true)
+```
+
+### 📏 Maximum separation
+
+Limit how wide a range can be, for example a booking of at most 14 nights. Works with `block` and `push`, with steps, and with several ranges.
+
+```xml
+app:vrs_maxSeparation="14"
+```
+
+```kotlin
+VRRangeSlider(value = stay, onValueChange = { stay = it }, valueRange = 1f..60f, stepSize = 1f, maxSeparation = 14f)
+```
+
+### 📈 Logarithmic and custom scales
+
+Give small values more room, so 1 MB and 10 GB are both easy to pick. Values, steps and formatting stay the same; only the position on the track changes.
+
+```xml
+app:vrs_valueScale="logarithmic"
+```
+
+```kotlin
+VRSlider(value = size, onValueChange = { size = it }, valueRange = 1f..10_240f, scale = SliderScale.Logarithmic)
+slider.valueScale = SliderScale.Power(2f)
+```
+
+Implement `SliderScale` for your own mapping.
+
+### 🚧 Blocked zones
+
+Mark parts of the track that cannot be picked, like meeting slots that are already booked. They are drawn as striped bands. A range stops at them and never covers one; a single thumb jumps to the nearest free edge.
+
+```xml
+<!-- res/values/arrays.xml: start, end pairs -->
+<array name="booked_slots">
+    <item>600</item>
+    <item>690</item>
+</array>
+
+app:vrs_blockedRanges="@array/booked_slots"
+app:vrs_blockedColor="#33E5484D"
+```
+
+```kotlin
+slider.blockedRanges = listOf(600f..690f, 780f..840f)
+
+VRRangeSlider(
+    value = meeting,
+    onValueChange = { meeting = it },
+    valueRange = 480f..1200f,
+    stepSize = 15f,
+    blockedRanges = listOf(600f..690f, 780f..840f),
+)
+```
+
+### ⌨️ Input boxes
+
+Let people type the exact numbers. The boxes follow the slider while it is dragged, and a typed value is applied on Next, Done or when the box loses focus. Typed values follow the slider's rules: range, steps, separation and blocked zones. `"$1,200"` reads as 1200.
+
+```kotlin
+// XML Views: bind any two EditTexts, such as TextInputEditTexts
+slider.bindRangeInputs(minInput, maxInput, formatter = ValueFormatter.decimal("0"))
+
+// Compose: pass the same value and rules as the slider
+VRRangeInputs(
+    value = price,
+    onValueChange = { price = it },
+    valueRange = 0f..2000f,
+    stepSize = 10f,
+    prefix = "$",
+    startLabel = "Min price",
+    endLabel = "Max price",
+)
+```
+
+Pass a `ValueParser` to read your own formats.
+
+### ✂️ Trimmer
+
+A video or audio trimmer: frames (or a waveform) with two handles. Drag a handle to trim, drag inside to move the whole clip, and drag the playhead or tap inside to seek. `minDuration` and `maxDuration` limit the clip length. Vertical scrolls that start on the trimmer still scroll the page.
+
+```xml
+<com.vr.rangeslider.views.VRTrimmerView
+    android:id="@+id/trimmer"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:vrs_trimFrom="0"
+    app:vrs_trimTo="30"
+    app:vrs_trimStart="4"
+    app:vrs_trimEnd="16"
+    app:vrs_trimMinDuration="3"
+    app:vrs_trimMaxDuration="20"
+    app:vrs_trimPlayhead="7" />
+```
+
+```kotlin
+trimmer.frames = VideoFrames.load(context, videoUri, count = 10) // call off the main thread
+trimmer.addOnTrimChangeListener { _, start, end, fromUser -> }
+trimmer.addOnPlayheadChangeListener { _, position, fromUser -> player.seekTo(position) }
+
+VRTrimmer(
+    value = clip,
+    onValueChange = { clip = it },
+    valueRange = 0f..30f,
+    frames = frames,              // List<ImageBitmap>, or waveform = amplitudes
+    playhead = position,
+    onPlayheadChange = { position = it },
+    minDuration = 3f,
+    maxDuration = 20f,
+)
+```
+
+Style it with `VRSliderDefaults.trimmer(handleColor = ..., stripHeight = ...)` or the `vrs_trim*` attributes below.
+
 ### 🔗 DataBinding
 
 ```xml
@@ -1160,7 +1308,7 @@ app:vrs_activeTrackImageMode="tile"
 ```
 
 Binding attributes: `vrs_value`, `vrs_values`, `vrs_startValue`, `vrs_endValue` (all two-way),
-`vrs_valueFormatter`, `vrs_rangeColorProvider`, `vrs_sliderMode`, `vrs_tooltipVisibility`,
+`vrs_valueFormatter`, `vrs_rangeColorProvider`, `vrs_sliderMode`, `vrs_tooltipVisibility`, `vrs_maxSeparation`, `vrs_histogramValues`,
 `vrs_onTrackingStart`, `vrs_onTrackingStop`.
 
 ### 👂 Listeners
@@ -1200,6 +1348,9 @@ slider.valueFormatter = ValueFormatter.timeOfDay(is24Hour = false)
 | `vrs_discreteValues` | float array | Only these values can be selected |
 | `vrs_anchorValue` | float | Center point for centered mode |
 | `vrs_minSeparation` | float | Minimum distance between thumbs |
+| `vrs_maxSeparation` | float | Maximum width of each range, 0 for no limit |
+| `vrs_rangeDraggable` | boolean | Drag between thumbs to move the whole range |
+| `vrs_valueScale` | `linear` `logarithmic` | How values are spread along the track |
 | `vrs_thumbCollision` | `block` `push` | What happens when thumbs meet |
 | `vrs_snapMode` | `immediate` `onRelease` | When values snap to steps |
 | `vrs_orientation` | `horizontal` `vertical` | Direction |
@@ -1225,6 +1376,13 @@ slider.valueFormatter = ValueFormatter.timeOfDay(is24Hour = false)
 | `vrs_highlightActiveRange` | boolean | Thicken the range while dragging |
 | `vrs_activeTrackImage` | drawable | Image inside the range |
 | `vrs_activeTrackImageMode` | `stretch` `fill` `tile` | How the image is drawn |
+| `vrs_histogram` | float array | One bar height per band above the track |
+| `vrs_histogramHeight` / `vrs_histogramMargin` | dimension | Bar area height and gap above the thumbs |
+| `vrs_histogramBarSpacing` / `vrs_histogramCornerRadius` | dimension | Gap between bars, bar corners |
+| `vrs_histogramColor` / `vrs_histogramActiveColor` | color | Bars outside and inside the selection |
+| `vrs_tooltipOverHistogram` | boolean | Bubble floats over the bars (default `true`) |
+| `vrs_blockedRanges` | float array | Start, end pairs that cannot be picked |
+| `vrs_blockedColor` / `vrs_blockedStripeColor` | color | Blocked band and its stripes |
 </details>
 
 <details>
@@ -1278,6 +1436,25 @@ slider.valueFormatter = ValueFormatter.timeOfDay(is24Hour = false)
 | `vrs_centerCaption` / `vrs_centerCaptionColor` | | Small caption under the value |
 </details>
 
+<details>
+<summary><b>Trimmer (VRTrimmerView)</b></summary>
+
+| Attribute | Type | Description |
+|---|---|---|
+| `vrs_trimFrom` / `vrs_trimTo` | float | Length of the media, such as 0 to 30 seconds |
+| `vrs_trimStart` / `vrs_trimEnd` | float | The part to keep |
+| `vrs_trimStepSize` | float | Snap step, 0 for none |
+| `vrs_trimMinDuration` / `vrs_trimMaxDuration` | float | Shortest and longest clip, 0 for no limit |
+| `vrs_trimPlayhead` | float | Shows the playhead at this position |
+| `vrs_trimWaveform` | float array | Amplitudes drawn when there are no frames |
+| `vrs_trimHandleColor` / `vrs_trimGripColor` | color | Handles, frame border and grip lines |
+| `vrs_trimStripColor` / `vrs_trimDimColor` | color | Strip background and the shade outside the clip |
+| `vrs_trimWaveformColor` / `vrs_trimWaveformActiveColor` | color | Bars outside and inside the clip |
+| `vrs_trimPlayheadColor` | color | Playhead line |
+| `vrs_trimStripHeight` / `vrs_trimHandleWidth` | dimension | Strip height and handle width |
+| `vrs_trimCornerRadius` / `vrs_trimBorderWidth` | dimension | Corners and frame border |
+</details>
+
 <br/>
 
 <a name="compose"></a>
@@ -1291,9 +1468,13 @@ slider.valueFormatter = ValueFormatter.timeOfDay(is24Hour = false)
 | `VRCenteredSlider` | Grows from a center point |
 | `VRDualSlider` | Two free thumbs with their own colors |
 | `VRCircularSlider` / `VRCircularRangeSlider` | Dials and gauges, with an optional `centerContent` slot |
+| `VRTrimmer` | Video or audio trimmer with handles and a playhead |
+| `VRRangeInputs` | Min and max text boxes that follow a range slider |
 | `AutoMoveEffect` | Moves values over time |
 
-Styling goes through `VRSliderDefaults`: `style()`, `track()`, `thumb()`, `tooltip()`, `ticks()` and `circular()`.
+Styling goes through `VRSliderDefaults`: `style()`, `track()`, `thumb()`, `tooltip()`, `ticks()`, `histogram()`, `circular()`, `trimmer()` and `inputs()`.
+
+`VRSlider`, `VRRangeSlider` and `VRMultiRangeSlider` take `scale` and `blockedRanges`; the range sliders also take `maxSeparation` and `rangeDraggable`.
 
 ```kotlin
 VRDualSlider(

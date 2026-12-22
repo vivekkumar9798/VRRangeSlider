@@ -20,6 +20,7 @@ import com.vr.rangeslider.views.listener.OnThumbTrackingListener
         "vrs_valueTo",
         "vrs_stepSize",
         "vrs_minSeparation",
+        "vrs_maxSeparation",
         "vrs_startValue",
         "vrs_endValue",
         "vrs_value",
@@ -32,6 +33,7 @@ fun setSliderValues(
     valueTo: Float?,
     stepSize: Float?,
     minSeparation: Float?,
+    maxSeparation: Float?,
     startValue: Float?,
     endValue: Float?,
     value: Float?,
@@ -41,6 +43,7 @@ fun setSliderValues(
         valueTo = valueTo ?: slider.valueTo,
         stepSize = stepSize ?: slider.stepSize,
         minSeparation = minSeparation ?: slider.minSeparation,
+        maxSeparation = maxSeparation ?: slider.maxSeparation,
     )
     if (spec != slider.spec) slider.spec = spec
     val start = startValue ?: slider.startValue
@@ -65,6 +68,18 @@ fun setValuesList(slider: VRRangeSlider, values: List<Float>?) {
 
 @InverseBindingAdapter(attribute = "vrs_values")
 fun getValuesList(slider: VRRangeSlider): List<Float> = slider.values
+
+@BindingAdapter("vrs_histogramValues")
+fun setHistogramValues(slider: VRRangeSlider, values: List<Float>?) {
+    val data = values.orEmpty()
+    if (data != slider.histogram) slider.histogram = data
+}
+
+@BindingAdapter("vrs_blockedRangeList")
+fun setBlockedRanges(slider: VRRangeSlider, ranges: List<ClosedFloatingPointRange<Float>>?) {
+    val data = ranges.orEmpty()
+    if (data != slider.blockedRanges) slider.blockedRanges = data
+}
 
 @BindingAdapter("vrs_rangeColorProvider")
 fun setRangeColorProvider(slider: VRRangeSlider, provider: RangeColorProvider?) {

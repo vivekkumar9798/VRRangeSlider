@@ -114,6 +114,29 @@
         <item>@color/marigold</item>
     </array>
     <string name="type_dual">Dual</string>
+    <string name="type_histogram">Histogram, drag range</string>
+    <string name="type_max_gap">Max separation</string>
+    <string name="type_log">Logarithmic scale</string>
+    <string name="title_price_filter">Nightly price</string>
+    <string name="desc_price_filter">Bars show how many stays fall in each price band. Drag between the thumbs to move the whole range.</string>
+    <string name="title_stay">Stay length</string>
+    <string name="desc_stay">Book up to 14 nights at once. Drag the range to shift your dates.</string>
+    <string name="title_booking">Meeting room</string>
+    <string name="type_blocked">Blocked zones</string>
+    <string name="desc_booking">Striped slots are already booked. Your booking stops at them and never covers one.</string>
+    <string name="title_price_inputs">Price boxes</string>
+    <string name="type_inputs">Input boxes</string>
+    <string name="desc_price_inputs">Drag the slider or type a price. Typed prices snap to $10 and stay in order.</string>
+    <string name="label_min_price">Min price</string>
+    <string name="label_max_price">Max price</string>
+    <string name="title_video_trim">Video clip</string>
+    <string name="type_trimmer">Trimmer</string>
+    <string name="desc_video_trim">Drag the yellow handles to trim, drag the clip to move it, and tap or drag inside to seek. Clips run 3 to 20 seconds.</string>
+    <string name="title_voice_trim">Voice note</string>
+    <string name="type_waveform">Waveform trimmer</string>
+    <string name="desc_voice_trim">The same trimmer with an audio waveform. Bars inside the clip light up.</string>
+    <string name="title_file_size">File size</string>
+    <string name="desc_file_size">Small sizes get more room, so 1 MB and 10 GB are both easy to pick.</string>
     <string name="type_auto">Auto move</string>
     <string name="type_gradient">Gradients</string>
     <string name="title_dual">Your price and the market</string>

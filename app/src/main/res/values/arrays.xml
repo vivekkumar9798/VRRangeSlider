@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Stays per price band for the histogram demo. -->
+    <array name="price_histogram">
+        <item>0.30</item>
+        <item>0.40</item>
+        <item>0.34</item>
+        <item>0.34</item>
+        <item>0.54</item>
+        <item>0.68</item>
+        <item>0.68</item>
+        <item>0.82</item>
+        <item>1.05</item>
+        <item>1.10</item>
+        <item>1.04</item>
+        <item>1.10</item>
+        <item>1.13</item>
+        <item>0.93</item>
+        <item>0.73</item>
+        <item>0.69</item>
+        <item>0.59</item>
+        <item>0.34</item>
+        <item>0.23</item>
+        <item>0.27</item>
+        <item>0.19</item>
+        <item>0.04</item>
+        <item>0.06</item>
+        <item>0.14</item>
+        <item>0.06</item>
+        <item>0.04</item>
+        <item>0.06</item>
+        <item>0.11</item>
+        <item>0.04</item>
+        <item>0.04</item>
+        <item>0.08</item>
+        <item>0.08</item>
+        <item>0.04</item>
+        <item>0.04</item>
+        <item>0.10</item>
+        <item>0.04</item>
+    </array>
+    <!-- Booked meeting slots as start, end pairs in minutes from midnight. -->
+    <array name="booked_slots">
+        <item>600</item>
+        <item>690</item>
+        <item>780</item>
+        <item>840</item>
+        <item>960</item>
+        <item>1050</item>
+    </array>
+</resources>

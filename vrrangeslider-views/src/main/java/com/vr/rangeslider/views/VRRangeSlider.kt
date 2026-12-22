@@ -44,6 +44,7 @@ import com.vr.rangeslider.core.model.GradientSpan
 import com.vr.rangeslider.core.model.RangeColorProvider
 import com.vr.rangeslider.core.model.SliderMode
 import com.vr.rangeslider.core.model.SliderOrientation
+import com.vr.rangeslider.core.model.SliderScale
 import com.vr.rangeslider.core.model.SliderSpec
 import com.vr.rangeslider.core.model.SnapMode
 import com.vr.rangeslider.core.model.ThumbCollision
@@ -138,6 +139,37 @@ class VRRangeSlider(
             spec = spec.copy(minSeparation = value)
         }
 
+    /** Largest gap allowed between the two thumbs of a range. 0 means no limit. */
+    var maxSeparation: Float
+        get() = spec.maxSeparation
+        set(value) {
+            spec = spec.copy(maxSeparation = value)
+        }
+
+    /** How values are spread along the track, such as [SliderScale.Logarithmic]. */
+    var valueScale: SliderScale
+        get() = spec.scale
+        set(value) {
+            spec = spec.copy(scale = value)
+        }
+
+    /** When true, dragging inside a range moves the whole range and keeps its width. */
+    var isRangeDraggable: Boolean
+        get() = spec.rangeDraggable
+        set(value) {
+            spec = spec.copy(rangeDraggable = value)
+        }
+
+    /**
+     * Parts of the track that cannot be picked, such as booked time slots. Thumbs stay out of them and a
+     * range never covers one.
+     */
+    var blockedRanges: List<ClosedFloatingPointRange<Float>>
+        get() = spec.blockedRanges
+        set(value) {
+            spec = spec.copy(blockedRanges = value)
+        }
+
     var thumbCollision: ThumbCollision
         get() = spec.collision
         set(value) {
@@ -195,7 +227,7 @@ class VRRangeSlider(
         from: List<Float> = values,
     ) {
         valueAnimator?.cancel()
-        autoMover.start(AutoMove(spec.normalize(from), spec.normalize(to), duration, repeat, animation))
+        autoMover.start(AutoMove(spec.normalize(from), spec.normalize(to), duration, repeat, animation, spec))
     }
 
     fun startAutoMove(
@@ -279,6 +311,28 @@ class VRRangeSlider(
     var tickLabelPosition: TickLabelPosition by style(TickLabelPosition.Below, layout = true)
 
     var tickLabelFormatter: ValueFormatter? by style(null)
+
+    /** One height per bar drawn above the track. Bars split the track into equal widths. Empty hides it. */
+    var histogram: List<Float> by style(emptyList(), layout = true)
+
+    @get:Px var histogramHeight: Float by style(dp(48f), layout = true)
+
+    @get:Px var histogramMargin: Float by style(dp(6f), layout = true)
+
+    @get:Px var histogramBarSpacing: Float by style(dp(2f))
+
+    @get:Px var histogramCornerRadius: Float by style(dp(2f))
+
+    @get:ColorInt var histogramColor: Int by style(0)
+
+    @get:ColorInt var histogramActiveColor: Int by style(0)
+
+    @get:ColorInt var blockedColor: Int by style(0x33E5484D)
+
+    @get:ColorInt var blockedStripeColor: Int by style(0x8CE5484D.toInt())
+
+    /** When true (the default) the value bubble floats over the histogram instead of sitting above it. */
+    var isTooltipOverHistogram: Boolean by style(true, layout = true)
 
     var thumbShape: ThumbShape by style(ThumbShape.Circle)
 
@@ -442,6 +496,7 @@ class VRRangeSlider(
         override fun describe(index: Int) = this@VRRangeSlider.describe(index)
         override fun stepThumb(index: Int, direction: Int) = this@VRRangeSlider.stepThumb(index, direction)
         override fun setThumbFromUser(index: Int, target: Float) = this@VRRangeSlider.setThumbFromUser(index, target)
+        override fun stepRange(index: Int, direction: Int) = this@VRRangeSlider.stepRange(index, direction)
         override fun thumbCenter(index: Int, out: PointF): Boolean {
             val g = geometry ?: return false
             val along = thumbX(index)
@@ -460,6 +515,8 @@ class VRRangeSlider(
     internal var hasBeenTouched = false
         private set
     internal var activeThumb: Int? = null
+
+    private var activeRange: Int? = null
         private set
     internal var pressProgress = FloatArray(spec.thumbCount)
         private set
@@ -533,6 +590,18 @@ class VRRangeSlider(
         tickLabelMargin = a.getDimension(R.styleable.VrsRangeSlider_vrs_tickLabelMargin, tickLabelMargin)
         tickLabelPosition = TickLabelPosition.entries[a.getInt(R.styleable.VrsRangeSlider_vrs_tickLabelPosition, 0)]
 
+        val histogramId = a.getResourceId(R.styleable.VrsRangeSlider_vrs_histogram, 0)
+        if (histogramId != 0) histogram = readFloatArray(histogramId)
+        histogramHeight = a.getDimension(R.styleable.VrsRangeSlider_vrs_histogramHeight, histogramHeight)
+        histogramMargin = a.getDimension(R.styleable.VrsRangeSlider_vrs_histogramMargin, histogramMargin)
+        histogramBarSpacing = a.getDimension(R.styleable.VrsRangeSlider_vrs_histogramBarSpacing, histogramBarSpacing)
+        histogramCornerRadius = a.getDimension(R.styleable.VrsRangeSlider_vrs_histogramCornerRadius, histogramCornerRadius)
+        histogramColor = a.getColor(R.styleable.VrsRangeSlider_vrs_histogramColor, withAlpha(activeTrackColor, 0.18f))
+        histogramActiveColor = a.getColor(R.styleable.VrsRangeSlider_vrs_histogramActiveColor, withAlpha(activeTrackColor, 0.7f))
+        isTooltipOverHistogram = a.getBoolean(R.styleable.VrsRangeSlider_vrs_tooltipOverHistogram, true)
+        blockedColor = a.getColor(R.styleable.VrsRangeSlider_vrs_blockedColor, blockedColor)
+        blockedStripeColor = a.getColor(R.styleable.VrsRangeSlider_vrs_blockedStripeColor, blockedStripeColor)
+
         thumbShape = ThumbShape.entries[a.getInt(R.styleable.VrsRangeSlider_vrs_thumbShape, 0)]
         thumbWidth = a.getDimension(R.styleable.VrsRangeSlider_vrs_thumbWidth, thumbWidth)
         thumbHeight = a.getDimension(R.styleable.VrsRangeSlider_vrs_thumbHeight, thumbWidth)
@@ -603,6 +672,16 @@ class VRRangeSlider(
             mode = SliderMode.entries[a.getInt(R.styleable.VrsRangeSlider_vrs_mode, 1)],
             rangeCount = a.getInt(R.styleable.VrsRangeSlider_vrs_rangeCount, 1),
             minSeparation = a.getFloat(R.styleable.VrsRangeSlider_vrs_minSeparation, 0f),
+            maxSeparation = a.getFloat(R.styleable.VrsRangeSlider_vrs_maxSeparation, 0f),
+            scale = when (a.getInt(R.styleable.VrsRangeSlider_vrs_valueScale, 0)) {
+                1 -> SliderScale.Logarithmic
+                else -> SliderScale.Linear
+            },
+            rangeDraggable = a.getBoolean(R.styleable.VrsRangeSlider_vrs_rangeDraggable, false),
+            blockedRanges = a.getResourceId(R.styleable.VrsRangeSlider_vrs_blockedRanges, 0)
+                .takeIf { it != 0 }
+                ?.let { id -> readFloatArray(id).chunked(2).filter { it.size == 2 }.map { it[0]..it[1] } }
+                .orEmpty(),
             collision = ThumbCollision.entries[a.getInt(R.styleable.VrsRangeSlider_vrs_thumbCollision, 0)],
             snapMode = SnapMode.entries[a.getInt(R.styleable.VrsRangeSlider_vrs_snapMode, 0)],
             anchorValue = if (a.hasValue(R.styleable.VrsRangeSlider_vrs_anchorValue)) {
@@ -723,16 +802,23 @@ class VRRangeSlider(
         val g = geometry
         if (!isEnabled || g == null || g.trackWidth <= 0f) return false
         val along = g.alongAxis(event.x, event.y)
-        val touchValue = spec.valueAt(g.fractionAt(along))
+        val touchFraction = g.fractionAt(along)
+        val touchValue = spec.valueAt(touchFraction)
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 stopAutoMove()
                 downX = along
-                val hitRadius = thumbTouchSize / 2f / g.trackWidth * spec.span
-                val pick = ThumbPicker.pick(spec, values, touchValue, hitRadius)
-                grabOffset = if (pick.isOnThumb) values[pick.thumbIndex ?: pick.candidates.first] - touchValue else 0f
+                val pick = ThumbPicker.pickAt(
+                    spec,
+                    values,
+                    touchFraction,
+                    hitFraction = thumbTouchSize / 2f / g.trackWidth,
+                    rangeGrabFraction = thumbWidth / 2f / g.trackWidth,
+                )
+                val grabbed = values[pick.thumbIndex ?: pick.candidates.first]
+                grabOffset = if (pick.isOnThumb) spec.fractionOf(grabbed) - touchFraction else 0f
                 if (pick.isOnThumb && (g.isVertical || !isInScrollingContainer())) {
-                    beginDrag(pick, touchValue + grabOffset)
+                    beginDrag(pick, spec.valueAt(touchFraction + grabOffset))
                 } else {
                     pendingPick = pick
                 }
@@ -744,10 +830,10 @@ class VRRangeSlider(
                     if (abs(along - downX) > touchSlop) {
                         pendingPick = null
                         if (!pick.isOnThumb) grabOffset = 0f
-                        beginDrag(pick, spec.valueAt(g.fractionAt(downX)) + grabOffset)
+                        beginDrag(pick, spec.valueAt(g.fractionAt(downX) + grabOffset))
                     }
                 }
-                if (isDragging) dragTo(touchValue + grabOffset)
+                if (isDragging) dragTo(spec.valueAt(touchFraction + grabOffset))
             }
 
             MotionEvent.ACTION_UP -> {
@@ -770,10 +856,12 @@ class VRRangeSlider(
     private fun beginDrag(pick: ThumbPick, startValue: Float) {
         valueAnimator?.cancel()
         visual = values
-        session = DragSession(spec, values, pick, startValue)
+        val s = DragSession(spec, values, pick, startValue)
+        session = s
         isDragging = true
         parent?.requestDisallowInterceptTouchEvent(true)
-        pick.thumbIndex?.let(::startTracking)
+        activeRange = s.rangeIndex
+        s.thumbIndex?.let(::startTracking)
     }
 
     private fun dragTo(touchValue: Float) {
@@ -819,12 +907,15 @@ class VRRangeSlider(
         activeThumb = thumb
         hasBeenTouched = true
         animatePress(thumb, 1f)
+        activeRange?.let { animatePress(it * 2 + 1, 1f) }
         syncTooltips(animate = true)
         touchListeners.toList().forEach { it.onStartTracking(this, thumb) }
     }
 
     private fun stopTracking(thumb: Int) {
         activeThumb = null
+        activeRange?.let { animatePress(it * 2 + 1, 0f) }
+        activeRange = null
         animatePress(thumb, 0f)
         syncTooltips(animate = true)
         touchListeners.toList().forEach { it.onStopTracking(this, thumb) }
@@ -863,7 +954,8 @@ class VRRangeSlider(
                 else -> 0
             }
             if (direction != 0) {
-                stepThumb(keyboardFocusedThumb() ?: values.lastIndex, direction)
+                val thumb = keyboardFocusedThumb() ?: values.lastIndex
+                if (!(event.isShiftPressed && stepRange(thumb, direction))) stepThumb(thumb, direction)
                 return true
             }
         }
@@ -885,8 +977,16 @@ class VRRangeSlider(
     internal fun stepThumb(index: Int, direction: Int): Boolean =
         setThumbFromUser(index, spec.stepFrom(values[index], direction))
 
-    internal fun setThumbFromUser(index: Int, target: Float): Boolean {
-        val next = spec.moveThumb(values, index, target)
+    /** Moves the range that owns thumb [index] one step, when [isRangeDraggable] is on. */
+    internal fun stepRange(index: Int, direction: Int): Boolean {
+        if (!spec.rangeDraggable) return false
+        return applyUserValues(spec.stepRange(values, spec.rangeIndexOf(index), direction))
+    }
+
+    internal fun setThumbFromUser(index: Int, target: Float): Boolean =
+        applyUserValues(spec.moveThumb(values, index, target))
+
+    private fun applyUserValues(next: List<Float>): Boolean {
         if (next == values) return false
         if (!hasBeenTouched) {
             hasBeenTouched = true
@@ -944,7 +1044,7 @@ class VRRangeSlider(
             interpolator = easing
             addUpdateListener { animator ->
                 val t = animator.animatedValue as Float
-                visual = List(target.size) { from[it] + (target[it] - from[it]) * t }
+                visual = List(target.size) { spec.lerp(from[it], target[it], t) }
                 invalidate()
             }
             start()
@@ -959,7 +1059,7 @@ class VRRangeSlider(
                 TooltipMode.Never -> false
                 TooltipMode.Always -> true
                 TooltipMode.AfterFirstTouch -> hasBeenTouched
-                TooltipMode.WhileDragging -> activeThumb == thumb
+                TooltipMode.WhileDragging -> activeThumb == thumb || activeRange == thumb / 2
             }
             val target = if (visible) 1f else 0f
             if (animate) {
@@ -1002,6 +1102,7 @@ class VRRangeSlider(
         tooltipAnimators = arrayOfNulls(count)
         rangeColorTransitions.clear()
         activeThumb = null
+        activeRange = null
     }
 
     override fun onDetachedFromWindow() {

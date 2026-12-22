@@ -1,6 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <declare-styleable name="VrsTrimmerView">
+        <attr name="android:enabled" />
+        <attr name="vrs_trimFrom" format="float" />
+        <attr name="vrs_trimTo" format="float" />
+        <attr name="vrs_trimStart" format="float" />
+        <attr name="vrs_trimEnd" format="float" />
+        <attr name="vrs_trimStepSize" format="float" />
+        <attr name="vrs_trimMinDuration" format="float" />
+        <attr name="vrs_trimMaxDuration" format="float" />
+        <attr name="vrs_trimPlayhead" format="float" />
+        <attr name="vrs_trimWaveform" format="reference" />
+        <attr name="vrs_trimHandleColor" format="color" />
+        <attr name="vrs_trimGripColor" format="color" />
+        <attr name="vrs_trimStripColor" format="color" />
+        <attr name="vrs_trimDimColor" format="color" />
+        <attr name="vrs_trimWaveformColor" format="color" />
+        <attr name="vrs_trimWaveformActiveColor" format="color" />
+        <attr name="vrs_trimPlayheadColor" format="color" />
+        <attr name="vrs_trimStripHeight" format="dimension" />
+        <attr name="vrs_trimHandleWidth" format="dimension" />
+        <attr name="vrs_trimCornerRadius" format="dimension" />
+        <attr name="vrs_trimBorderWidth" format="dimension" />
+    </declare-styleable>
+
     <declare-styleable name="VrsRangeSlider">
         <attr name="android:enabled" />
         <attr name="vrs_mode" format="enum">
@@ -20,6 +44,23 @@
         <attr name="vrs_endValue" format="float" />
         <attr name="vrs_value" format="float" />
         <attr name="vrs_minSeparation" format="float" />
+        <attr name="vrs_maxSeparation" format="float" />
+        <attr name="vrs_rangeDraggable" format="boolean" />
+        <attr name="vrs_valueScale" format="enum">
+            <enum name="linear" value="0" />
+            <enum name="logarithmic" value="1" />
+        </attr>
+        <attr name="vrs_histogram" format="reference" />
+        <attr name="vrs_histogramHeight" format="dimension" />
+        <attr name="vrs_histogramMargin" format="dimension" />
+        <attr name="vrs_histogramBarSpacing" format="dimension" />
+        <attr name="vrs_histogramCornerRadius" format="dimension" />
+        <attr name="vrs_histogramColor" format="color" />
+        <attr name="vrs_histogramActiveColor" format="color" />
+        <attr name="vrs_tooltipOverHistogram" format="boolean" />
+        <attr name="vrs_blockedRanges" format="reference" />
+        <attr name="vrs_blockedColor" format="color" />
+        <attr name="vrs_blockedStripeColor" format="color" />
         <attr name="vrs_thumbCollision" format="enum">
             <enum name="block" value="0" />
             <enum name="push" value="1" />

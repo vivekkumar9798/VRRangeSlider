@@ -15,7 +15,11 @@ data class SliderGeometry(
     val length: Float = 0f,
     val contentStart: Float = 0f,
     val contentEnd: Float = length,
+    val histogramTop: Float = centerY,
+    val histogramBottom: Float = centerY,
 ) {
+    val histogramHeight: Float get() = histogramBottom - histogramTop
+
     val trackWidth: Float get() = trackEnd - trackStart
 
     val isVertical: Boolean get() = orientation == SliderOrientation.Vertical
@@ -65,25 +69,38 @@ data class SliderGeometry(
             val tooltipBand = if (metrics.tooltipHeight > 0f) metrics.tooltipHeight + metrics.tooltipMargin else 0f
             val labelsAbove = metrics.tickLabelPosition == TickLabelPosition.Above && metrics.tickLabelHeight > 0f
             val labelBand = if (metrics.tickLabelHeight > 0f) metrics.tickLabelHeight + metrics.tickLabelMargin else 0f
-            val bandTop = top + tooltipBand + (if (labelsAbove) labelBand else 0f)
+            val histogramExtra = metrics.histogramExtra
+            val overlap = metrics.tooltipOverlapsHistogram
+            val upperEdge = if (overlap) {
+                top + max(0f, tooltipBand - histogramExtra)
+            } else {
+                top + tooltipBand + (if (labelsAbove) labelBand else 0f)
+            }
+            val bandTop = upperEdge + histogramExtra
             val centerY = bandTop + metrics.thumbBand / 2f
             val labelTop = if (labelsAbove) {
-                bandTop - labelBand
+                upperEdge - labelBand
             } else {
                 bandTop + metrics.thumbBand + metrics.tickLabelMargin
             }
-            val thumbTop = centerY - metrics.thumbHeight * metrics.thumbPressedScale / 2f
+            val hasHistogram = metrics.histogramHeight > 0f
+            val histogramTop = if (hasHistogram) centerY - metrics.histogramReach else centerY
+            val histogramBottom = if (hasHistogram) histogramTop + metrics.histogramHeight else centerY
+            val thumbOnlyTop = centerY - metrics.thumbHeight * metrics.thumbPressedScale / 2f
+            val thumbTop = if (overlap) thumbOnlyTop else minOf(thumbOnlyTop, histogramTop)
             return SliderGeometry(
                 trackStart = start,
                 trackEnd = end,
                 centerY = centerY,
                 tickLabelTop = labelTop,
-                tooltipBottom = (if (labelsAbove) bandTop - labelBand else thumbTop) - metrics.tooltipMargin,
+                tooltipBottom = (if (labelsAbove) upperEdge - labelBand else thumbTop) - metrics.tooltipMargin,
                 isRtl = isRtl && !vertical,
                 orientation = orientation,
                 length = along,
                 contentStart = alongStartPadding,
                 contentEnd = along - alongEndPadding,
+                histogramTop = histogramTop,
+                histogramBottom = histogramBottom,
             )
         }
 
